@@ -71,3 +71,4 @@ Other:
 - The engine has no paid code paths, hooks or feature flags; it only writes the JSON.
 - A separate upload step in another repository sends the JSON with a token. Without a token nothing is sent.
 - Hosting in the EU and a data processing agreement are part of the offer.
+- Last, after everything else: team access, several logins with roles per account.
