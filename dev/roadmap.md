@@ -45,7 +45,7 @@ Repository and website together:
 Website:
 
 - No tracker after a click on "reject".
-- Imprint representative, consumer dispute statement, accessibility statement, editorial responsibility.
+- Imprint representative, consumer dispute statement, editorial responsibility.
 - Form receivers the repository does not name; newsletter double opt-in.
 - Green and guarantee claims, AI transparency, review authenticity, DSA contacts, TDM reservation, GPC.
 - Shop duties: product safety, packaging, electrical devices, textile labels, price reductions.

@@ -26,6 +26,7 @@ suppress:
   # Legal
   # - rule: LEG-DE-AGB-001 # Terms and conditions are linked and reachable
   # - rule: LEG-DE-AGB-002 # T&Cs: at most one month notice after an automatic renewal
+  # - rule: LEG-DE-BFSG-001 # Accessibility information is published and names the market surveillance authority
   # - rule: LEG-DE-BTN-001 # Cancellation button for subscriptions
   # - rule: LEG-DE-BTN-002 # Withdrawal button for online contracts
   # - rule: LEG-DE-BTN-003 # Order button "zahlungspflichtig bestellen"
