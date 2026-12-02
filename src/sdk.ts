@@ -215,6 +215,7 @@ export const LEGAL_PAGES = [
 export const SALES_PAGES = [
   { concept: "terms", check: "legal/terms-link" },
   { concept: "withdrawal_info", check: "legal/withdrawal-instruction" },
+  { concept: "accessibility", check: "legal/accessibility-statement" },
 ] as const;
 export type LegalConcept = (typeof LEGAL_PAGES)[number]["concept"] | (typeof SALES_PAGES)[number]["concept"];
 /** The legal-page link concepts, in one place: matched with the link words of every language in lang/. */

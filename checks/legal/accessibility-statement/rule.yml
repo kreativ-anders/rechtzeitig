@@ -1,0 +1,15 @@
+# Metadata of this check. Detection lives in check.ts. Schema: src/rules.ts
+id: LEG-DE-BFSG-001
+severity: medium
+title: "Accessibility information is published and names the market surveillance authority"
+legal_basis: "§ 14(1) BFSG (German Accessibility Strengthening Act) with Annex 3 no. 1, implementing Art. 13 and Annex V of Directive (EU) 2019/882"
+how: "Opens the accessibility statement linked from the start page or its hreflang version in the scan language (`accessibility`, link words of every language in `lang/*.yml`), else the T&Cs when they mention accessibility (`accessibility_info`); fails when a linked statement does not load, warns without any statement, since microenterprises are exempt, and warns when the text names no market surveillance authority (`market_surveillance`)."
+requires: [sales]
+fix_hint: "Publish how your shop meets the accessibility requirements, in the T&Cs or on a page linked in the footer, for example \"Erklärung zur Barrierefreiheit\": a description of the service, explanations needed to use it, how it meets the requirements, and the competent market surveillance authority (Marktüberwachungsstelle der Länder für die Barrierefreiheit von Produkten und Dienstleistungen, MLBF). Required for e-commerce services to consumers since 28 June 2025, except for microenterprises; turn this rule off in .github/rechtzeitig.yml if that applies to you."
+meta:
+  last_reviewed: "2026-12-01"
+  sources:
+  - https://www.gesetze-im-internet.de/bfsg/__14.html
+  - https://www.gesetze-im-internet.de/bfsg/anlage_3.html
+  - https://www.gesetze-im-internet.de/bfsg/__3.html
+  - https://eur-lex.europa.eu/eli/dir/2019/882/oj

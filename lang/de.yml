@@ -23,6 +23,9 @@ links:
     - '\bwiderrufsbelehrung(en)?\b'
     - '\bwiderrufsrecht\b'
     - '\bwiderrufsinformation(en)?\b'
+  # Information on accessibility, § 14 Abs. 1 BFSG with Anlage 3. Read with sales: true.
+  accessibility:
+    - '\bbarrierefreiheit(serklaerung)?\b'
   # Wording required by § 312k Abs. 2 BGB.
   cancel:
     - '\bvertraege (hier )?kuendigen\b'
@@ -119,6 +122,13 @@ text:
   withdrawal_instruction:
     - '\bwiderrufsbelehrung\b'
     - '\bwiderrufsrecht\b'
+  # Accessibility information in the T&Cs, Anlage 3 Nr. 1 BFSG.
+  accessibility_info:
+    - '\bbarrierefreiheit\b'
+  # The competent market surveillance authority, Anlage 3 Nr. 1 Buchst. d BFSG.
+  market_surveillance:
+    - '\bmarktueberwachung\w*\b'
+    - '\bmlbf\b'
   model_form:
     - '\bmuster[- ]?widerrufsformular\b'
     - '\bhiermit widerrufe(\(n\))? ich\b'

@@ -17,6 +17,8 @@ links:
   withdrawal_info:
     - '\bright of withdrawal\b'
     - '\bwithdrawal (policy|instructions?|information)\b'
+  accessibility:
+    - '\baccessibility( statement)?\b'
   cancel:
     - '\bcancel contracts? here\b'
     # Wording of the Digital Fairness Act proposal, Art. 23 (COM(2026) 1100).
@@ -91,6 +93,10 @@ text:
   withdrawal_instruction:
     - '\bright of withdrawal\b'
     - '\bright to withdraw\b'
+  accessibility_info:
+    - '\baccessibility\b'
+  market_surveillance:
+    - '\bmarket surveillance\b'
   model_form:
     - '\bmodel withdrawal form\b'
     - '\bhereby give notice that i\b'
@@ -241,6 +247,7 @@ messages:
     page_privacy: "privacy policy (Datenschutzerklärung)"
     page_terms: "terms and conditions (AGB)"
     page_withdrawal_info: "withdrawal instructions (Widerrufsbelehrung)"
+    page_accessibility: "accessibility statement (Erklärung zur Barrierefreiheit)"
     no_link: "No link to the {page} on the start page."
     not_loaded: "The {page} link {where} could not be loaded."
     http_error: "The {page} at {where} returns HTTP {status}."
@@ -557,6 +564,11 @@ messages:
     unconfirmed: 'Found "{text}", but could not follow it to the confirmation page.'
     incomplete: 'Found "{text}", but the withdrawal page looks incomplete.'
     found: 'Found "{text}".'
+  legal/accessibility-statement:
+    no_statement: "No information on accessibility found, neither as a page linked from the start page nor in the terms. Required for e-commerce services to consumers, except for microenterprises (§ 3 Abs. 3 BFSG)."
+    in_terms: "Accessibility information found in the terms: {where}."
+    no_authority: "{where}: does not name the competent market surveillance authority (Marktüberwachungsbehörde, Anlage 3 Nr. 1 Buchst. d BFSG)."
+    complete: "Accessibility information that names the market surveillance authority: {where}."
   legal/withdrawal-instruction:
     no_page: "No withdrawal instructions (Widerrufsbelehrung) found, neither as a page linked from the start page nor in the terms."
     in_terms: "Withdrawal instructions found in the terms: {where}."
