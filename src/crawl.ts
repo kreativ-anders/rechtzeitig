@@ -3,7 +3,7 @@ import { capture, CodeCollector } from "./capture.ts";
 import { loadYaml } from "./data.ts";
 import { LANGUAGES, legalLinkPatterns, loadLanguages, matchLinks, primaryTag, type Language } from "./lang.ts";
 import { countries, emailDns, greenHosting, hostVariant, plainHttp, probe, sourceMaps, tlsInfo } from "./probe.ts";
-import { isPublicHost, publicAddresses, publicProxy } from "./net.ts";
+import { isPublicHost, publicAddresses, publicProxy, trustedStartHost } from "./net.ts";
 import { isWebUrl, siteOf, withoutHash } from "./text.ts";
 import { LEGAL_CONCEPTS, pageLinks, type Area, type Page, type Probe, type ScanContext, type Snapshot } from "./sdk.ts";
 
@@ -61,11 +61,11 @@ const isPage = (href: string | null): href is string => isWebUrl(href) && !SKIP_
  * fresh browser context, for dfa/fake-countdown.
  */
 export async function crawl(startUrl: string, opts: CrawlOptions): Promise<CrawlData & { lang: Language }> {
-  // The host the user asked for is trusted, also when it is local (dev servers, test fixtures), unless allowPrivateUrl is false.
+  // A local or private start host is trusted (dev servers, test fixtures), unless allowPrivateUrl is false.
   const input = new URL(startUrl);
-  const trusted = opts.allowPrivateUrl === false ? undefined : input.hostname;
-  // Untrusted: a private or local start url stops the scan (BlockedHostError) instead of scanning an error page.
-  if (!trusted) await publicAddresses(input.hostname);
+  const trusted = opts.allowPrivateUrl === false ? undefined : await trustedStartHost(input.hostname);
+  // A private or local start url stops the scan (BlockedHostError) instead of scanning an error page.
+  if (opts.allowPrivateUrl === false) await publicAddresses(input.hostname);
   // Every TCP connection of the browser, loopback included, goes through the proxy, which allows only public addresses
   // (WebRTC UDP is off, launchBrowser).
   const proxy = await publicProxy(trusted);

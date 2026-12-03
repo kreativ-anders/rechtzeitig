@@ -6,7 +6,7 @@ import { connect } from "node:net";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { BlockedHostError, fetchPublic, isIpOrLocal, isPublicAddress, pinned, publicAddresses } from "./net.ts";
+import { BlockedHostError, fetchPublic, isIpOrLocal, isPublicAddress, pinned, publicAddresses, trustedStartHost } from "./net.ts";
 import { scan } from "./scan.ts";
 import { scanFixture, testBrowser } from "../test/helpers.ts";
 
@@ -36,6 +36,14 @@ test("a host is resolved once, and every address must be public unless it is tru
   await assert.rejects(publicAddresses("10.0.0.1"), BlockedHostError);
   assert.deepEqual(await publicAddresses("127.0.0.1", "127.0.0.1"), ["127.0.0.1"]);
   assert.deepEqual(await publicAddresses("8.8.8.8"), ["8.8.8.8"]);
+});
+
+test("only a local or private start host is trusted, so a public one cannot rebind to a private address", async () => {
+  assert.equal(await trustedStartHost("localhost"), "localhost");
+  assert.equal(await trustedStartHost("127.0.0.1"), "127.0.0.1");
+  assert.equal(await trustedStartHost("intranet.test", async () => ["10.0.0.5"]), "intranet.test");
+  assert.equal(await trustedStartHost("example.test", async () => ["8.8.8.8"]), undefined);
+  assert.equal(await trustedStartHost("gone.test", async () => { throw new Error("ENOTFOUND"); }), undefined);
 });
 
 test("connections go to the checked addresses, the name is not resolved again", async () => {
