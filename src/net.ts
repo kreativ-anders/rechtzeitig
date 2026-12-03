@@ -60,6 +60,13 @@ export async function publicAddresses(host: string, trusted?: string, resolve = 
   return addresses;
 }
 
+/**
+ * The start url's host when it is local or private (a dev server, a test fixture), so it may be scanned. A public
+ * host is not trusted: trusted by name, it could later resolve to a private address. A DNS error trusts nothing.
+ */
+export const trustedStartHost = (host: string, resolve = resolveAll): Promise<string | undefined> =>
+  publicAddresses(host, undefined, resolve).then(() => undefined, (e) => (e instanceof BlockedHostError ? host : undefined));
+
 /** True when publicAddresses passes. DNS errors count as not allowed. */
 export const isPublicHost = (host: string, trusted?: string) => publicAddresses(host, trusted).then(() => true, () => false);
 
