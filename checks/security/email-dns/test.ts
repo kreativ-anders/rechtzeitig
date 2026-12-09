@@ -20,9 +20,25 @@ test("warns for DMARC p=none", async () => {
   assert.equal(result.status, "warn");
 });
 
-test("a relaxed subdomain policy (sp=none) is not p=none", async () => {
+test("warns for a subdomain policy sp=none, apart from p=none", async () => {
   const result = await runFake(here, {}, { dns: { domain: "example.de", spf: "v=spf1 mx -all", dmarc: "v=DMARC1; p=reject; sp=none", mx: true } });
+  assert.equal(result.status, "warn");
+  assert.deepEqual(result.raw.details?.map((d) => d.key), ["dmarc_sp_none"]);
+});
+
+test("passes for an enforcing subdomain policy", async () => {
+  const result = await runFake(here, {}, { dns: { domain: "example.de", spf: "v=spf1 mx -all", dmarc: "v=DMARC1; p=reject; sp=quarantine", mx: true } });
   assert.equal(result.status, "pass");
+});
+
+test("a DMARC record without p= counts as p=none", async () => {
+  const result = await runFake(here, {}, { dns: { domain: "example.de", spf: "v=spf1 mx -all", dmarc: "v=DMARC1; rua=mailto:dmarc@example.de", mx: true } });
+  assert.deepEqual(result.raw.details?.map((d) => d.key), ["dmarc_none"]);
+});
+
+test("reads DMARC tags with spaces around =", async () => {
+  const result = await runFake(here, {}, { dns: { domain: "example.de", spf: "v=spf1 mx -all", dmarc: "v=DMARC1; p = none", mx: true } });
+  assert.deepEqual(result.raw.details?.map((d) => d.key), ["dmarc_none"]);
 });
 
 for (const all of ["+all", "?all", "all"]) {
