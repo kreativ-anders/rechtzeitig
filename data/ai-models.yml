@@ -102,3 +102,11 @@ models:
     terms: nonproduction
     ids: ['^mistralai/Codestral-22B-v0\.1$']
     source: https://mistral.ai/licenses/MNPL-0.1.md
+
+# SDKs of services that run AI models (legal/ai-transparency): direct dependencies by ecosystem, names as the
+# registry knows them (PyPI normalized); a trailing * matches a prefix. `ai` is the Vercel AI SDK, which reaches
+# models through its gateway without a provider package. Checked on npmjs.com and pypi.org on 2026-12-16. Adding one
+# changes results: mention ai-models.yml in the commit message.
+sdks:
+  npm: [openai, '@anthropic-ai/sdk', '@google/generative-ai', '@google/genai', '@mistralai/mistralai', groq-sdk, cohere-ai, replicate, '@huggingface/inference', ollama, '@aws-sdk/client-bedrock-runtime', '@azure/openai', '@elevenlabs/elevenlabs-js', ai, '@ai-sdk/*', '@openrouter/ai-sdk-provider', '@langchain/openai', '@langchain/anthropic', '@langchain/google-genai', '@langchain/mistralai']
+  pypi: [openai, anthropic, google-genai, google-generativeai, mistralai, groq, cohere, replicate, ollama, elevenlabs, langchain-openai, langchain-anthropic, langchain-google-genai, langchain-mistralai, litellm]

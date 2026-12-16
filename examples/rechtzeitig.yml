@@ -47,6 +47,7 @@ suppress:
   # - rule: LEG-DE-UWG-002 # Shown reviews say whether and how they are checked
   # - rule: LEG-DE-UWG-003 # Affiliate links are labelled as advertising
   # - rule: LEG-DE-WDR-001 # Withdrawal instructions with the model form and a pointer to the withdrawal function
+  # - rule: LEG-EU-AI-001 # AI that people talk to or that generates content says so
   # - rule: LEG-EU-DSE-001 # Privacy policy is linked and reachable
   # - rule: LEG-EU-DSE-002 # Privacy policy covers the required topics
   # - rule: LEG-EU-DSE-003 # Forms link to the privacy policy
