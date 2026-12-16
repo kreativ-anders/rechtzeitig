@@ -123,6 +123,45 @@ test("caps a long list of findings", async () => {
   assert.ok((result.raw.details?.length ?? 0) < 30);
 });
 
+test("review: bracket syntax, other case and an empty environment count; a commented toJSON does not", async () => {
+  const files = wf(
+    "on: push",
+    "jobs:",
+    "  a:",
+    "    environment:",
+    "    steps:",
+    "      # - run: echo '${{ toJSON(secrets) }}'",
+    "      - run: npm publish",
+    "        env:",
+    "          NODE_AUTH_TOKEN: ${{ secrets['NPM_TOKEN'] }}",
+    "  b:",
+    "    environment: ''",
+    "    steps:",
+    "      - run: ./sign ${{ Secrets.SIGNING_KEY }}",
+  );
+  assert.deepEqual(await found(files), {
+    status: "warn",
+    details: [["branch_readable", 9, "NPM_TOKEN"], ["branch_readable", 13, "SIGNING_KEY"]],
+  });
+});
+
+test("review: the line stays inside the job and matches the whole secret name", async () => {
+  const files = wf(
+    "on: push",
+    "env:",
+    "  PYPI_TOKEN: ${{ secrets.PYPI_TOKEN }}",
+    "jobs:",
+    "  a:  # build",
+    "    steps:",
+    "      - run: echo ${{ secrets.NPM_TOKEN_OLD }}",
+    "  c:",
+    "    environment: pypi",
+    "    steps:",
+    "      - run: echo ${{ secrets.PYPI_TOKEN }}",
+  );
+  assert.deepEqual(await found(files), { status: "warn", details: [["branch_readable", 5, "PYPI_TOKEN, NPM_TOKEN_OLD"]] });
+});
+
 test("gives info instead of a pass when a workflow could not be read", async () => {
   const files = { ".github/workflows/ci.yml": "version https://git-lfs.github.com/spec/v1\noid sha256:abc\nsize 12\n" };
   assert.equal((await runRepoCheck(here, files)).status, "info");
