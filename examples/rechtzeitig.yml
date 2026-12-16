@@ -83,6 +83,7 @@ suppress:
   # - rule: SEC-AGENT-003 # AI agents get no blanket permissions
   # - rule: SEC-AGENT-004 # AI agents in workflows do not read outside text with privileges
   # - rule: SEC-CI-001 # GitHub workflows do not run outside code with privileges
+  # - rule: SEC-CI-002 # Workflow secrets reach only the jobs that need them
   # - rule: SEC-CLIENTKEY-001 # Server keys and admin SDKs stay out of browser code
   # - rule: SEC-CRED-001 # No default secrets or demo passwords in code
   # - rule: SEC-CVD-001 # The project names a contact for vulnerabilities
