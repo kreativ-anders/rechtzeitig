@@ -1,22 +1,30 @@
-import { capped, defineRepoCheck, directPackages, info, loadYaml, msg, packageMatches, pass, skip, type Finding } from "../../../src/sdk.ts";
+import { DECLARING, FIXTURES, capped, declaredDependencies, defineRepoCheck, info, loadYaml, msg, packageMatches, pass, pypiName, skip, unreadResult, type Finding } from "../../../src/sdk.ts";
 
-// Vendors whose SDK calls an AI model (`purpose: AI model`); their npm packages name them in the code.
-const MODELS = loadYaml<Array<{ name: string; purpose: string; packages?: string[] }>>("data/third-parties.yml")
-  .filter((v) => v.purpose === "AI model");
+const SDKS = loadYaml<{ sdks: Record<string, string[]> }>("data/ai-models.yml").sdks;
+const isSdk = (ecosystem: string, name: string) => (SDKS[ecosystem] ?? []).some((p) => packageMatches(name, p));
+const REQUIREMENTS = /(^|\/)requirements[^/]*\.txt$/;
+const DEV_REQUIREMENTS = /(^|\/)requirements[-_.](dev|test|tests|docs|lint|ci)\b[^/]*\.txt$/i;
+const REQUIREMENT = /^\s*([A-Za-z0-9][A-Za-z0-9._-]*)/; // a name at the start of the line; options start with "-"
 
 export default defineRepoCheck({
   run(repo) {
-    const { packages, unread } = directPackages(repo);
-    if (!packages.length && !unread.length) return skip(msg("no_packages"));
-    const found: Finding[] = [];
-    for (const pkg of packages) {
-      const vendor = MODELS.find((v) => (v.packages ?? []).some((p) => packageMatches(pkg.name, p)));
-      if (vendor) found.push({ file: pkg.file, line: pkg.line, key: "sdk", params: { vendor: vendor.name, package: pkg.name } });
+    const manifests = repo.files.filter((f) => !FIXTURES.test(f) && (DECLARING as readonly string[]).includes(f.split("/").pop() ?? ""));
+    const requirements = repo.files.filter((f) => !FIXTURES.test(f) && REQUIREMENTS.test(f) && !DEV_REQUIREMENTS.test(f));
+    if (!manifests.length && !requirements.length) return skip(msg("no_manifests"));
+
+    const found = new Map<string, Finding>(); // one finding per file and package
+    for (const d of manifests.flatMap((m) => declaredDependencies(repo, m))) {
+      if (!d.dev && isSdk(d.ecosystem, d.name)) found.set(`${d.manifest}\n${d.name}`, { file: d.manifest, line: d.line, key: "sdk", params: { package: d.name } });
     }
-    const gap: Finding[] = unread.map((file) => ({ file, key: "unread" }));
+    for (const file of requirements) {
+      (repo.read(file) ?? "").split("\n").forEach((l, i) => {
+        const name = REQUIREMENT.exec(l)?.[1];
+        if (name && isSdk("pypi", pypiName(name))) found.set(`${file}\n${pypiName(name)}`, { file, line: i + 1, key: "sdk", params: { package: pypiName(name) } });
+      });
+    }
     // Whether people talk to the model or see what it made is for a person to judge: info, never a warning.
-    if (found.length) return info(msg("found", { count: found.length }), capped([...found, ...gap]));
-    if (gap.length) return info(msg("unread_files", { count: gap.length }), gap);
-    return pass(msg("none"));
+    const packages = new Set([...found.values()].map((f) => f.params?.package));
+    if (found.size) return info(msg("found", { count: packages.size }), capped([...found.values()]));
+    return unreadResult(repo, [...manifests, ...requirements]) ?? pass(msg("none"));
   },
 });

@@ -1407,16 +1407,12 @@ messages:
       one: "and {count} more dependency"
       other: "and {count} more dependencies"
   legal/ai-transparency:
-    no_packages: "No package.json with dependencies in the repository."
-    sdk: "{package} calls {vendor}. If people chat with it, tell them in the interface that it is an AI; mark what it generates."
+    no_manifests: "No package.json, pyproject.toml or requirements file in the repository."
+    sdk: "{package} calls an AI model. If people chat with it, tell them in the interface that it is an AI; mark what it generates."
     found:
-      one: "The code uses {count} AI model SDK. Since 2 Aug 2026, people must know when they talk to an AI or see content it made."
-      other: "The code uses {count} AI model SDKs. Since 2 Aug 2026, people must know when they talk to an AI or see content it made."
-    unread: "package.json could not be read; AI SDKs in it are not checked."
-    unread_files:
-      one: "{count} package.json could not be read, so AI SDKs in it are not checked."
-      other: "{count} package.json files could not be read, so AI SDKs in them are not checked."
-    none: "No AI model SDK among the direct dependencies."
+      one: "The code uses {count} AI model SDK. Since 2 Aug 2026, people must know when they talk to an AI, and generated content must be marked."
+      other: "The code uses {count} AI model SDKs. Since 2 Aug 2026, people must know when they talk to an AI, and generated content must be marked."
+    none: "No AI model SDK from data/ai-models.yml among the direct dependencies in package.json, pyproject.toml or requirements files."
     more:
       one: "and {count} more"
       other: "and {count} more"
