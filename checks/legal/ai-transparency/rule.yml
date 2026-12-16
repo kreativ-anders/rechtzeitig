@@ -1,0 +1,13 @@
+# Metadata of this check. Detection lives in check.ts. Schema: src/rules.ts
+id: LEG-EU-AI-001
+severity: low
+title: "AI that people talk to or that generates content says so"
+legal_basis: "Art. 50(1), (2), (4) and (5) Regulation (EU) 2024/1689 (AI Act), from 2 Aug 2026"
+how: "Finds direct npm dependencies in `package.json` files that are the SDK of an AI model service (`purpose: AI model` in `data/third-parties.yml`) and gives info with the package and line, because only a person can judge whether people interact with the model or get content it generated; gives info instead of no finding when a `package.json` could not be read."
+fix_hint: "When people chat with the model, tell them at the first interaction, in the interface itself, that they are talking to an AI; terms or documentation alone are not enough. Mark generated images, audio, video and text in a machine-readable way, and label deep fakes and AI texts on matters of public interest visibly. A technical hint, not legal advice."
+meta:
+  last_reviewed: "2026-12-16"
+  sources:
+  - https://eur-lex.europa.eu/eli/reg/2024/1689/oj
+  - https://eur-lex.europa.eu/eli/C/2026/6005/oj/eng
+  - https://digital-strategy.ec.europa.eu/en/policies/guidelines-ai-transparency-obligations

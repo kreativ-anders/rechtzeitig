@@ -61,7 +61,7 @@ Other:
 - Bitbucket, other CI systems, IDE view of SARIF.
 - More report languages, DACH legal pages.
 - Consent checks after the Digital Omnibus.
-- Not planned: what a scan cannot see (NIS2 duties, Data Act, trademarks); a CI network monitor that sends runs to a third party.
+- Not planned: what a scan cannot see (NIS2 duties; DORA, which binds only financial entities, and its technical side is in the security checks; CRA reporting under Art. 14; AI Act duties beyond Art. 50; Data Act, trademarks); a CI network monitor that sends runs to a third party.
 
 ## Commercialization
 
