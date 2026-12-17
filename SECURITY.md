@@ -8,7 +8,7 @@ Include what you did, what happened and, if you can, a small site or repository 
 
 ## Supported versions
 
-rechtzeitig is before v1.0.0. Only the latest release gets fixes.
+Only the latest release gets fixes. Pin the action to the commit SHA of a release and keep it current, for example with Dependabot.
 
 ## Scope
 
