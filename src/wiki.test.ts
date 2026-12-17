@@ -32,7 +32,7 @@ test("Data and safety names every outside service", () => {
 });
 
 // Keys of workflow steps, permissions and data files that pages show as `key: value`; every other key is an input.
-const NOT_INPUTS = new Set(["actions", "contents", "security-events", "persist-credentials", "submodules", "lfs", "continue-on-error", "if", "secret", "consent", "purpose"]);
+const NOT_INPUTS = new Set(["actions", "contents", "security-events", "persist-credentials", "submodules", "lfs", "continue-on-error", "if", "secret", "secrets", "consent", "purpose"]);
 
 test("every `key: value` on a wiki page names an input of the action", () => {
   const inputs = new Set(Object.keys(loadYaml<{ inputs: Record<string, unknown> }>("action.yml").inputs));

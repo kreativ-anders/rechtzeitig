@@ -53,3 +53,14 @@ member_gate: 'author_association|github\.actor\s*==|github\.triggering_actor\s*=
 # Token scopes that let an agent change code, releases or cloud access. id-token: write lets
 # anthropics/claude-code-action authenticate as its GitHub App, which can write contents.
 code_write_scopes: [contents, pull-requests, actions, packages, deployments, id-token]
+
+# Secrets in workflows (security/workflow-secrets). Any user or bot with write access can push a
+# branch with its own workflow, and that workflow reads every repository and organization secret.
+# Only environment secrets behind deployment branch rules stay out of reach (GitHub Docs,
+# "Deployments and environments"). Parts of secret names, split at "_", that mark a credential
+# to sign or publish releases, matched case-insensitive.
+release_secret_parts: [sign, signing, gpg, pgp, cosign, release, releases, publish, deploy, npm, pypi, twine, cargo, rubygems, nuget, sonatype, ossrh, dockerhub, keystore, vsce, ovsx]
+# Parts that mark a notification hook instead, even next to one of the parts above (SLACK_DEPLOY_WEBHOOK).
+notify_secret_parts: [webhook, slack, discord, teams, mattermost, telegram]
+# An expression that turns all secrets into one value.
+all_secrets: '\btoJSON\(\s*secrets\s*\)'

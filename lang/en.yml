@@ -1515,6 +1515,20 @@ messages:
     none:
       one: "{count} workflow checked, no risky pattern."
       other: "{count} workflows checked, no risky pattern."
+  security/workflow-secrets:
+    no_workflows: "No GitHub workflows."
+    exposed:
+      one: "{count} place where workflow secrets reach more than the jobs that need them."
+      other: "{count} places where workflow secrets reach more than the jobs that need them."
+    all_secrets: "toJSON(secrets) puts every secret of the repository into one value, also those this step does not need."
+    inherit: "secrets: inherit hands every secret to {workflow}. Whoever can change that workflow at its ref reads them all; name only the ones it needs."
+    branch_readable:
+      one: "Job {job} reads {secrets} without an environment. Every branch pushed with write access, also by a bot or a stolen token, can read it in its own workflow."
+      other: "Job {job} reads {secrets} without an environment. Every branch pushed with write access, also by a bot or a stolen token, can read them in its own workflow."
+    more: "and {count} more"
+    none:
+      one: "{count} workflow checked, its secrets reach only the jobs that need them."
+      other: "{count} workflows checked, their secrets reach only the jobs that need them."
 
   # ---------- website and repository together
   privacy/sdks-in-privacy-policy:

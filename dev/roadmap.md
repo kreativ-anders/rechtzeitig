@@ -24,7 +24,7 @@ Repository:
 - Third-party SDKs in the code as info, also without a website.
 - Dockerfile, Compose, Kubernetes and Terraform risks.
 - CRA for products: support period, signed releases with provenance.
-- More `workflow-risks` patterns: secrets in logs, `secrets: inherit`, self-hosted runners.
+- More `workflow-risks` patterns: secrets in logs, self-hosted runners.
 - Runtimes past their end of life; debug settings in Spring, Django, ASP.NET; Flutter and Firebase config.
 - Secrets in the git history; `cors` with `origin: *` in code.
 - SBOM fields per BSI TR-03183-2.

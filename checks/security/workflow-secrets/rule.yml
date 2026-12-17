@@ -1,0 +1,14 @@
+# Metadata of this check. Detection lives in check.ts. Schema: src/rules.ts
+id: SEC-CI-002
+severity: medium
+title: "Workflow secrets reach only the jobs that need them"
+legal_basis: "CRA Art. 13(1) with Annex I Part I(2)(d), protection against unauthorised access (from 11 Dec 2027)"
+how: "Reads `.github/workflows/*.yml` and flags, with the patterns in `data/workflow-risks.yml`, `toJSON(secrets)`, `secrets: inherit` towards a workflow of another repository, and jobs without `environment:` that read a secret whose name marks a signing or publishing credential (`release_secret_parts`, not `notify_secret_parts`), because every branch pushed with write access can read such a secret (a job that calls a reusable workflow is not counted there, since it may hand on environment secrets by name); gives info instead of no finding when one of its files is over the `repo` limit in `data/thresholds.yml` or only a Git LFS pointer."
+fix_hint: "Move signing and publishing secrets into an environment whose deployment branches are limited to main or release tags, and name that environment in the release job; hand a reusable workflow of another repository only the secrets it needs, by name; never serialize all secrets with toJSON(secrets)."
+meta:
+  last_reviewed: "2026-12-16"
+  sources:
+  - https://eur-lex.europa.eu/eli/reg/2024/2847/oj
+  - https://docs.github.com/en/actions/reference/security/secure-use
+  - https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments
+  - https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows
