@@ -10,7 +10,6 @@
 
 ## Later
 
-- `v1.0.0` with a moving `v1` tag, once the repositories are lean, precise and robust.
 - The paid dashboard as a GitHub App on the Marketplace.
 - A command line tool and container image for local runs.
 - GitLab CI/CD on top of the CLI.
