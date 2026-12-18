@@ -20,6 +20,8 @@ npm run docs && npm run typecheck && npm test
 npm run drift
 ```
 
+`npm test` runs 8 test files at a time, also on a runner with 4 cores: most of the time a test waits for a page, not for the CPU. A test must not depend on another file.
+
 ## Tests that catch bugs
 
 A rule's `test.ts` expects a result without a finding (`pass`), at least one other status, and every status its `check.ts` returns (`src/check-tests.test.ts`). Every word pattern in `lang/*.yml` has an example in `src/lang-examples.test.ts`.

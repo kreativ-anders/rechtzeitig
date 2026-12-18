@@ -9,7 +9,7 @@
   },
   "scripts": {
     "scan": "node src/main.ts",
-    "test": "node --test \"checks/**/test.ts\" \"src/**/*.test.ts\" \"test/**/*.test.ts\"",
+    "test": "node --test --test-concurrency=8 \"checks/**/test.ts\" \"src/**/*.test.ts\" \"test/**/*.test.ts\"",
     "benchmark": "node test/benchmark/run.ts",
     "typecheck": "tsc",
     "docs": "node src/docs.ts",
