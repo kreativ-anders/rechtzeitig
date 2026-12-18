@@ -32,7 +32,7 @@ jobs:
       # Pinned to a release. Dependabot can move the pin: https://github.com/kreativ-anders/rechtzeitig/wiki/Getting-started#5-keep-it-running
       # On github.com, `gh actions-lock` can also write .github/workflows/actions.lock, which locks the actions
       # rechtzeitig uses by commit and repository id (not on GitHub Enterprise Server).
-      - uses: kreativ-anders/rechtzeitig@17aa42f5187d4edb89fe02e352aa61e7662a9436 # v1.1.0
+      - uses: kreativ-anders/rechtzeitig@9f2017633bf8232429cd2813471ac1d36cd54020 # v1.1.1
         with:
           # Start page of your site, e.g. https://www.example.de/. Empty = repository only.
           url: ""
