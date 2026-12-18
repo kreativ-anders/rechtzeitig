@@ -77,11 +77,11 @@ function onGitHub(event: object | undefined, ...args: string[]) {
   }
 }
 
-test("a private repository shows one line per finding, the log, and JSON and SBOM in the artifact", () => {
+test("a private repository shows one line per finding, the log, and the JSON in the artifact", () => {
   const r = onGitHub({ repository: { private: true, visibility: "private" } });
   assert.match(r.summary, /^- ❌ `SEC-SECRETS-001` /m);
   assert.match(r.log, /config\.js/);
-  assert.deepEqual(r.files.sort(), ["rechtzeitig-report.json", "rechtzeitig-sbom.cdx.json"]);
+  assert.deepEqual(r.files.sort(), ["rechtzeitig-report.json"]);
 });
 
 test("a public repository, or an event without the field, shows only counts and fills no artifact", () => {

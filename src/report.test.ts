@@ -141,7 +141,7 @@ test("the scan line lists what the repository scan could not see or read", () =>
   assert.match(md, / {2}- 1 submodule scanned: ui/);
   assert.match(md, /⚠️ 1 Git LFS pointer instead of the file: data\/big\.csv/);
   assert.match(md, /⚠️ 1 lockfile gave no components: web\/package-lock\.json \(Git LFS pointer\)/);
-  assert.match(md, /⚠️ 1 package file without a parser, not in the SBOM: java\/pom\.xml \(Maven\)/);
+  assert.match(md, /⚠️ 1 package file without a parser, not checked: java\/pom\.xml \(Maven\)/);
   assert.match(md, /1 file over 1 MB not read: dump\.sql/);
   assert.match(md, /1 private package source, named only, never contacted: registry npm\.corp\.example \(\.npmrc\)/);
   assert.match(toText({ ...report("m", []), repo }), /^Warning: 1 submodule not checked out/m);

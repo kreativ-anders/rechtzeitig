@@ -2,7 +2,7 @@
 # Changing a list changes results: mention it in the commit message.
 
 # Package files rechtzeitig recognizes but has no parser for yet (parsers: src/repo/lockfiles.ts).
-# File name (regular expression) → ecosystem. The report and repo/sbom name them, so a missing parser
+# File name (regular expression) → ecosystem. The report and security/sbom name them, so a missing parser
 # never looks like "no dependencies".
 unsupported:
   '^bun\.lockb?$': Bun

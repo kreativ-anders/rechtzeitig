@@ -26,7 +26,6 @@ Repository:
 - More `workflow-risks` patterns: secrets in logs, self-hosted runners.
 - Runtimes past their end of life; debug settings in Spring, Django, ASP.NET; Flutter and Firebase config.
 - Secrets in the git history; `cors` with `origin: *` in code.
-- SBOM fields per BSI TR-03183-2.
 - Lockfile parsers and license data for more ecosystems, `bun.lock` included.
 - Opt-in registry lookup for `hallucinated-packages`.
 - REUSE headers, NOTICE duties, font licenses, more relicensing entries.
@@ -64,9 +63,9 @@ Other:
 
 ## Commercialization
 
-- Free, in this repository: what runs in the user's runner and concerns one run. Every check, SBOM, report JSON, SARIF.
+- Free, in this repository: what runs in the user's runner and concerns one run. Every check, report JSON, SARIF.
 - Paid, a hosted service in its own repository: what needs our infrastructure and remembers across runs. History, a score per site (technical summary, never a legal rating), many sites, notifications, client reports, scheduled scans.
-- Distribution: GitHub Marketplace, repository topics, CycloneDX Tool Center.
+- Distribution: GitHub Marketplace, repository topics.
 - The engine has no paid code paths, hooks or feature flags; it only writes the JSON.
 - A separate upload step in another repository sends the JSON with a token. Without a token nothing is sent.
 - Hosting in the EU and a data processing agreement are part of the offer.

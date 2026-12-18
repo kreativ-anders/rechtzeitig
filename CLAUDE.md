@@ -1,6 +1,6 @@
 # rechtzeitig
 
-GitHub Action that scans a website and its repository for German legal basics, security and an SBOM. Read README.md, then dev/architecture.md.
+GitHub Action that scans a website and its repository for German legal basics and security. Read README.md, then dev/architecture.md.
 
 ## Where things live
 

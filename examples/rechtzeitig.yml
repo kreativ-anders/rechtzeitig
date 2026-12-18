@@ -94,7 +94,7 @@ suppress:
   # - rule: SEC-DBAI-002 # The database the site uses is secured in the repository
   # - rule: SEC-DEBUG-001 # No debug mode in production settings
   # - rule: SEC-DEPS-001 # No dependencies with known vulnerabilities
-  # - rule: SEC-DEPS-002 # Dependencies are locked and listed in an SBOM
+  # - rule: SEC-DEPS-002 # Dependencies are locked
   # - rule: SEC-DEPS-003 # Dependency updates are automated
   # - rule: SEC-DEPS-005 # GitHub Actions are pinned to a commit
   # - rule: SEC-DNS-001 # Domain is protected against email spoofing
