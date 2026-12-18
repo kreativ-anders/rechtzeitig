@@ -39,14 +39,14 @@ test("warns when a lockfile is only a Git LFS pointer, even next to a good one",
 test("does not pass when package files have no parser", async () => {
   const result = await runRepoCheck(here, { "package.json": "{}", "package-lock.json": lock, "java/pom.xml": "<project/>" });
   assert.equal(result.status, "info");
-  assert.match(result.message, /SBOM incomplete: .*\(Maven\)/);
-  assert.equal(result.details?.[0], "java/pom.xml: Maven: no parser, not in the SBOM");
+  assert.match(result.message, /Dependencies incomplete: .*\(Maven\)/);
+  assert.equal(result.details?.[0], "java/pom.xml: Maven: no parser, not checked");
 });
 
 test("does not pass when the lockfiles hold no component", async () => {
   const result = await runRepoCheck(here, { "composer.json": "{}", "composer.lock": '{"packages":[]}' });
   assert.equal(result.status, "info");
-  assert.match(result.message, /SBOM is empty/);
+  assert.match(result.message, /nothing to check/);
 });
 
 test("skips repositories without packages", async () => {

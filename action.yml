@@ -1,5 +1,5 @@
 name: rechtzeitig
-description: Check a website and its repository for German legal basics (GDPR, DDG, TDDDG), security and an SBOM.
+description: Check a website and its repository for German legal basics (GDPR, DDG, TDDDG) and security.
 author: kreativ-anders
 branding:
   icon: check-square

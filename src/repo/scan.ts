@@ -11,7 +11,6 @@ import { gitmodulePaths, privateSources, unsupportedFiles } from "./coverage.ts"
 import { detectLicenseText, hasCommonsClause } from "./licenses.ts";
 import { parserFor, purl } from "./lockfiles.ts";
 import { queryOsv } from "./osv.ts";
-import { componentRef } from "./sbom.ts";
 import type { Component, RepoContext, RepoCoverage, UnreadReason } from "../sdk.ts";
 
 const SKIP_DIRS = new Set([".git", "node_modules", "vendor", ".venv", "venv", "dist", "build", ".next", "target"]);
@@ -121,7 +120,8 @@ export async function scanRepo(path: string, opts: RepoOptions = {}): Promise<Re
     private: privateSources(files, read),
   };
 
-  const unique = [...new Map(components.map((c) => [componentRef(c), c])).values()];
+  // Unique per component and lockfile; the same package in two lockfiles stays two entries.
+  const unique = [...new Map(components.map((c) => [`${c.purl}|${c.source}`, c])).values()];
   const { vulnerabilities, status } = opts.osv === false ? { vulnerabilities: [], status: "skipped" } : await queryOsv(unique);
   const find = (pattern: RegExp) => files.filter((f) => pattern.test(f));
   const yaml = <T>(path: string): T | undefined => {

@@ -215,7 +215,7 @@
               "The database the site uses is secured in the repository",
               "No debug mode in production settings",
               "No dependencies with known vulnerabilities",
-              "Dependencies are locked and listed in an SBOM",
+              "Dependencies are locked",
               "Dependency updates are automated",
               "GitHub Actions are pinned to a commit",
               "Domain is protected against email spoofing",

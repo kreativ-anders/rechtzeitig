@@ -2,12 +2,11 @@
 //   node src/main.ts --url https://example.de --repo .
 
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, relative, resolve, sep } from "node:path";
+import { dirname, relative, resolve, sep } from "node:path";
 import { parseArgs } from "node:util";
 import { CLI_OPTIONS } from "./options.ts";
 import { scan, VERSION } from "./scan.ts";
 import { scanRepo } from "./repo/scan.ts";
-import { toCycloneDx } from "./repo/sbom.ts";
 import { toSarif, workflowFile } from "./sarif.ts";
 import { loadChecks, OUTCOMES, runChecks, scopeOf, selectModules, unknownModules, type OutcomeStatus } from "./runner.ts";
 import { SWITCHES, switchSpec, type Switch } from "./rules.ts";
@@ -109,15 +108,14 @@ if (values.report) {
 }
 let summary: string | undefined;
 if (visible) {
-  // The artifact: report JSON and SBOM.
+  // The artifact: the report JSON.
   write(`${values.out}.json`, json);
-  if (repo) write(join(dirname(values.out!), "rechtzeitig-sbom.cdx.json"), toCycloneDx(repo, VERSION));
   log(toText(report));
   // Annotations for findings in files, outside the stop-commands block above; src/report.ts escapes every value.
   if (onGitHub && repo) for (const line of toAnnotations(report, base)) console.log(line);
   summary = toSummary(report);
 } else {
-  // No files, so no artifact: the SBOM lists vulnerabilities, the findings their places.
+  // No files, so no artifact: the findings name their places.
   log(toCounts(report, "text"));
   summary = toCounts(report, "md");
 }
