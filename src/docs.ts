@@ -79,12 +79,14 @@ export function wikiPages(checks: LoadedCheck[], inputs: Record<string, ActionIn
         "",
         `## ${r.id}`,
         "",
-        `**${tagsAsCode(cell(r.title))}** · ${r.severity} · ${SCOPE[scopeOf(check)]} · ${tagsAsCode(cell(basis))}`,
+        `### ${tagsAsCode(r.title)}`,
         "",
-        `- **How:** ${tagsAsCode(r.how)}`,
-        ...(r.requires ?? []).map((i) => `- **Runs:** ${runsWhen(i)}`),
-        `- **Fix:** ${tagsAsCode(r.fix_hint)}`,
-        `- **Sources:** ${r.meta.sources.map((s) => `[${host(s)}](${s})`).join(", ")} · reviewed ${r.meta.last_reviewed} · [code](${code}/${id})`,
+        `${r.severity} · ${SCOPE[scopeOf(check)]} · ${tagsAsCode(cell(basis))}`,
+        "",
+        `- How: ${tagsAsCode(r.how)}`,
+        ...(r.requires ?? []).map((i) => `- Runs: ${runsWhen(i)}`),
+        `- Fix: ${tagsAsCode(r.fix_hint)}`,
+        `- Sources: ${r.meta.sources.map((s) => `[${host(s)}](${s})`).join(", ")} · reviewed ${r.meta.last_reviewed} · [code](${code}/${id})`,
       );
     }
     pages[`${groupPage(module)}.md`] = `${lines.join("\n")}\n`;

@@ -9,7 +9,7 @@ meta:
   last_reviewed: "2026-11-09"
   sources:
   - https://eur-lex.europa.eu/eli/reg/2016/679/oj
-  - https://platform.openai.com/docs/api-reference/authentication
+  - https://developers.openai.com/api/reference/overview#authentication
   - https://nextjs.org/docs/app/guides/environment-variables
   - https://vite.dev/guide/env-and-mode
   - https://cwe.mitre.org/data/definitions/522.html
