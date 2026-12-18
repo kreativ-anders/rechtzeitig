@@ -12,5 +12,5 @@ meta:
   - https://cwe.mitre.org/data/definitions/489.html
   - https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
   - https://flask.palletsprojects.com/en/stable/debugging/
-  - https://laravel.com/docs/12.x/configuration
+  - https://laravel.com/php/docs/12.x/configuration
   - https://www.apollographql.com/docs/apollo-server/api/apollo-server

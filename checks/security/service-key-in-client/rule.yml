@@ -9,7 +9,7 @@ meta:
   last_reviewed: "2026-11-09"
   sources:
   - https://eur-lex.europa.eu/eli/reg/2016/679/oj
-  - https://supabase.com/docs/guides/api/api-keys
+  - https://supabase.com/docs/guides/getting-started/api-keys
   - https://firebase.google.com/docs/admin/setup
   - https://docs.stripe.com/keys
   - https://nextjs.org/docs/app/guides/environment-variables

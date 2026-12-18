@@ -125,7 +125,7 @@ test("each rule on its wiki page carries the scope of its check", async () => {
   const label = { website: "Website", repository: "Repository", both: "Repository + website" };
   for (const c of checks) {
     const page = pages[`${groupPage(moduleOf(c.id))}.md`];
-    const entry = page.slice(page.indexOf(`## ${c.rule.id}\n`)).split("\n")[2];
+    const entry = page.slice(page.indexOf(`## ${c.rule.id}\n`)).split("\n")[4];
     assert.ok(entry.includes(` · ${label[scopeOf(c.check)]} · `), `${c.id}: ${label[scopeOf(c.check)]}`);
   }
 });

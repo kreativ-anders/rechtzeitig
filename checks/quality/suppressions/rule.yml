@@ -9,5 +9,5 @@ meta:
   last_reviewed: "2026-11-14"
   sources:
   - https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html
-  - https://docs.github.com/en/code-security/code-scanning/integrating-with-code-scanning/sarif-support-for-code-scanning
-  - https://docs.github.com/en/code-security/code-scanning/managing-code-scanning-alerts/resolving-code-scanning-alerts
+  - https://docs.github.com/en/code-security/reference/code-scanning/sarif-files/sarif-support
+  - https://docs.github.com/en/code-security/how-tos/manage-security-alerts/manage-code-scanning-alerts/resolve-alerts

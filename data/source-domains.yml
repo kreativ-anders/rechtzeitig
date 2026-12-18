@@ -84,7 +84,7 @@ frameworks:
   - apollographql.com
   - nextjs.org
   - vite.dev
-  - platform.openai.com
+  - developers.openai.com
   - docs.stripe.com
   - jestjs.io
 
