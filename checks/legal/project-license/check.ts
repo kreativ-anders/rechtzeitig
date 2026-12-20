@@ -1,5 +1,5 @@
 import {
-  LICENSE_FILE, defineRepoCheck, detectLicenseText, hasCommonsClause, inFamily, info, licenseIds, loadYaml, msg, normalizeLicenseText, pass,
+  LICENSE_FILE, choices, defineRepoCheck, detectLicenseText, hasCommonsClause, inFamily, info, isSpdxException, licenseIds, loadYaml, msg, normalizeLicenseText, pass,
   licenseChanges, readLicense, spdxStatus, warn, type Finding, type RepoContext,
 } from "../../../src/sdk.ts";
 
@@ -51,6 +51,8 @@ export default defineRepoCheck({
         if (status === "unknown") warnings.push({ file, key: "unknown_id", params: { id } });
         if (status === "deprecated") notes.push({ file, key: "deprecated", params: { id } });
       }
+      const exceptions = new Set((choices(raw) ?? []).flat().flatMap((t) => (t.exception ? [t.exception] : [])));
+      for (const exception of exceptions) if (!isSpdxException(exception)) warnings.push({ file, key: "unknown_exception", params: { exception } });
       declared.push(...licenseIds(raw));
     }
     const sets = manifests.map((m) => ({ ...m, ids: [...new Set(licenseIds(m.raw).map(base))].sort().join(" ") })).filter((m) => m.ids);

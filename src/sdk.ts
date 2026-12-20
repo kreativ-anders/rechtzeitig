@@ -12,7 +12,7 @@ export { satisfies } from "./repo/semver.ts";
 export { SOURCES, configsFor, hostOf, isCommentLine, repoOf } from "./repo/sources.ts";
 export { loadSuppressions, SUPPRESSIONS_FILE } from "./suppress.ts";
 export {
-  LICENSE_FILE, choices, compareVersions, dependencyLicenses, detectLicenseText, hasCommonsClause, inFamily, licenseIds,
+  LICENSE_FILE, choices, compareVersions, dependencyLicenses, detectLicenseText, hasCommonsClause, inFamily, isSpdxException, licenseIds,
   licenseChanges, normalizeLicenseText, offending, readLicense, spdxStatus, unavoidable, type Classified,
 } from "./repo/licenses.ts";
 import { dependencyLicenses, type LicenseInfo } from "./repo/licenses.ts";
