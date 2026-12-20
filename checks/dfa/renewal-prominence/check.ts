@@ -1,7 +1,7 @@
-import { capped, contrast, defineCheck, info, jsIncomplete, loadYaml, msg, pass, skip, warn, type Finding, type OfferText } from "../../../src/sdk.ts";
+import { capped, contrast, defineCheck, info, jsIncomplete, loadYaml, msg, pass, skip, warn, type Finding, type OfferText, threshold } from "../../../src/sdk.ts";
 
 const PRICE = loadYaml<{ price: string[] }>("data/shop.yml").price.map((p) => new RegExp(p, "i"));
-const LIMITS = loadYaml<Record<string, { min_font_ratio: number; min_contrast: number }>>("data/thresholds.yml")["dfa/renewal-prominence"];
+const LIMITS = threshold<{ min_font_ratio: number; min_contrast: number }>("dfa/renewal-prominence");
 const round = (n: number) => Math.round(n * 10) / 10;
 
 export default defineCheck({

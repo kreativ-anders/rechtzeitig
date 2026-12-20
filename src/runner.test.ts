@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { loadChecks, moduleOf, runChecks, scopeOf, selectModules, SCOPES, unknownModules } from "./runner.ts";
 import { PROPOSALS, SWITCHES, reviewProblems, validateRule, type Rule, type Switch } from "./rules.ts";
 import { suppressionsSchema, EXAMPLE_SUPPRESSIONS, SCHEMA_FILE, exampleRulesYaml, fillYaml, tagsAsCode, wikiPages } from "./docs.ts";
-import { loadYaml } from "./data.ts";
+import { threshold } from "./data.ts";
 import { DAY } from "./deadline.ts";
 import { groupPage } from "./wiki.ts";
 import { fakeContext } from "../test/helpers.ts";
@@ -73,7 +73,7 @@ test("a rule of the DFA proposal has no legal basis and names the proposal first
 });
 
 test("data/proposals.yml: each proposal has a known status, official sources and was checked within proposals.max_age_days", () => {
-  const { max_age_days } = loadYaml<{ proposals: { max_age_days: number } }>("data/thresholds.yml").proposals;
+  const { max_age_days } = threshold<{ max_age_days: number }>("proposals");
   for (const p of PROPOSALS) {
     assert.ok(["proposal", "adopted", "in force", "applies"].includes(p.status), `${p.id}: status ${p.status}`);
     assert.ok(p.sources.length && p.sources.every((s) => !validateRule({ ...rule, meta: { ...rule.meta, sources: [s] } }).length), `${p.id}: sources`);
@@ -93,7 +93,7 @@ test("a rule of the DFA proposal says on its wiki page that it has no legal basi
 test("rule.yml how names every data file its check.ts loads", async () => {
   const missing = (await loadChecks()).flatMap((c) => {
     const code = readFileSync(new URL(`../checks/${c.id}/check.ts`, import.meta.url), "utf8");
-    const files = [...new Set(code.match(/data\/[a-z0-9-]+\.yml/g) ?? [])];
+    const files = [...new Set([...(code.match(/data\/[a-z0-9-]+\.yml/g) ?? []), ...(/\bthreshold</.test(code) ? ["data/thresholds.yml"] : [])])];
     return files.filter((f) => !c.rule.how.includes(f)).map((f) => `${c.id}: ${f}`);
   });
   assert.deepEqual(missing, []);

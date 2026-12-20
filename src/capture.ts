@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import type { BrowserContext, Page as PlaywrightPage, Request as PlaywrightRequest, Response as PlaywrightResponse } from "playwright";
-import { loadYaml } from "./data.ts";
+import { loadYaml, threshold } from "./data.ts";
 import { timeoutAfter } from "./deadline.ts";
 import { availableLanguages, loadLanguages } from "./lang.ts";
 import { errorMessage, isWebUrl, normalize } from "./text.ts";
@@ -228,7 +228,7 @@ const axeConfigure = () =>
     ? `axe.configure({ checks: ${JSON.stringify(AXE_CUSTOM.map(([id]) => id))}.map((id) => ({ id, evaluate: () => false })),
         rules: ${JSON.stringify(AXE_CUSTOM.map(([id, selector]) => ({ id, selector, excludeHidden: false, any: [id], tags: ["rechtzeitig"], metadata: { description: id, help: id } })))} });`
     : "";
-const AXE = loadYaml<{ axe: { timeout_ms: number; max_targets: number } }>("data/thresholds.yml").axe;
+const AXE = threshold<{ timeout_ms: number; max_targets: number }>("axe");
 let axeSource: string | undefined;
 // axe-core's own build, unchanged, with its license header. Read once, on the first page that needs it.
 const axeScript = () => (axeSource ??= readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8"));
@@ -317,7 +317,7 @@ async function watched(page: PlaywrightPage): Promise<Pick<Snapshot, "titles" | 
 // ---------- countdowns (dfa/fake-countdown)
 
 const COUNTDOWN = loadYaml<{ countdown: string[] }>("data/dark-patterns.yml").countdown;
-const TIMERS = loadYaml<Record<string, { wait_ms: number }>>("data/thresholds.yml")["dfa/fake-countdown"];
+const TIMERS = threshold<{ wait_ms: number }>("dfa/fake-countdown");
 
 /**
  * Runs inside the page: the innermost elements whose short text looks like a countdown, read once, then again after
@@ -433,7 +433,7 @@ export const emptySnapshot = (finalUrl: string): Snapshot => ({
   status: 0, finalUrl, headers: {}, meta: {}, lang: "", alternates: {}, titles: [], prompts: [], timers: [], offers: { textSize: 0, blocks: [] }, text: "", links: [], forms: [], checkboxes: [], struck: [], requests: [], cookies: [], storage: [], subresources: [], images: [], videos: [],
 });
 
-const CODE = loadYaml<{ code: { max_file_chars: number; max_files: number } }>("data/thresholds.yml").code;
+const CODE = threshold<{ max_file_chars: number; max_files: number }>("code");
 
 /**
  * Keeps the bodies of documents and scripts across a whole crawl, once per URL, within the limits of

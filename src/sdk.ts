@@ -2,8 +2,8 @@
 
 import { baseOf, hostIn, siteOf } from "./text.ts";
 
-export { loadYaml } from "./data.ts";
-import { loadYaml } from "./data.ts";
+export { loadYaml, threshold } from "./data.ts";
+import { loadYaml, threshold } from "./data.ts";
 export { baseOf, dirOf, isWebUrl } from "./text.ts";
 export { LOCKFILE_OF, MANIFESTS, isLockfile, pnpmDocuments } from "./repo/lockfiles.ts";
 import { MANIFESTS } from "./repo/lockfiles.ts";
@@ -252,7 +252,7 @@ export function linkedPageResult(ctx: ScanContext, concept: LegalConcept): Resul
 }
 
 const APP_STORES = loadYaml<{ app_store: string[] }>("data/shop.yml").app_store;
-const LOGIN_FIELDS = loadYaml<{ common: { login_form_max_fields: number } }>("data/thresholds.yml").common.login_form_max_fields;
+const LOGIN_FIELDS = threshold<{ login_form_max_fields: number }>("common").login_form_max_fields;
 /** A link into an app store (data/shop.yml `app_store`): the function would need an app download. */
 function appStore(href: string | null): boolean {
   try {
@@ -399,7 +399,7 @@ const SECRET_DATA = loadYaml<{
     severity: "fail" | "warn";
   }>;
 }>("data/secrets.yml");
-const MIN_ENTROPY = loadYaml<Record<string, { entropy: Record<EntropyLevel, number> }>>("data/thresholds.yml")["security/secrets"].entropy;
+const MIN_ENTROPY = threshold<{ entropy: Record<EntropyLevel, number> }>("security/secrets").entropy;
 const SECRET_RULES = SECRET_DATA.rules.map((r) => ({ ...r, re: new RegExp(r.pattern, "g"), allowRe: r.allow ? new RegExp(r.allow) : undefined }));
 
 function claims(part: string | undefined, expected: Record<string, string>): boolean {
@@ -888,7 +888,7 @@ export interface RepoContext {
   osv: string;
 }
 
-const MAX_LISTED = loadYaml<{ common: { max_listed: number } }>("data/thresholds.yml").common.max_listed;
+const MAX_LISTED = threshold<{ max_listed: number }>("common").max_listed;
 
 /** The first `common.max_listed` details (data/thresholds.yml), then one `more` finding with the count of the rest. The check's messages need `more`. */
 export function capped(details: Finding[]): Finding[] {

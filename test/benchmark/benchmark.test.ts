@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { loadYaml } from "../../src/data.ts";
+import { threshold } from "../../src/data.ts";
 import { loadChecks } from "../../src/runner.ts";
 import { SCORED, SETS, caseProblems, loadCases, runBenchmark, table, type Score } from "./run.ts";
 
@@ -9,9 +9,13 @@ interface Exception {
   min_recall?: number;
   reason: string;
 }
-const LIMITS = loadYaml<{
-  benchmark: { min_precision: number; min_recall: number; min_cases: number; min_real_cases: number; real_exceptions?: Record<string, Exception> | null };
-}>("data/thresholds.yml").benchmark;
+const LIMITS = threshold<{
+  min_precision: number;
+  min_recall: number;
+  min_cases: number;
+  min_real_cases: number;
+  real_exceptions?: Record<string, Exception> | null;
+}>("benchmark");
 const EXCEPTIONS = LIMITS.real_exceptions ?? {};
 
 test("every case has valid metadata; every scored rule exists and has real and synthetic cases that expect it", async () => {

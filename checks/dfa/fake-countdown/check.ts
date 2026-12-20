@@ -1,6 +1,6 @@
-import { capped, defineCheck, info, jsIncomplete, loadYaml, loaded, msg, pass, skip, warn, type Finding, type Timer } from "../../../src/sdk.ts";
+import { capped, defineCheck, info, jsIncomplete, loadYaml, loaded, msg, pass, skip, warn, type Finding, type Timer, threshold } from "../../../src/sdk.ts";
 
-const LIMITS = loadYaml<Record<string, { wait_ms: number; tolerance_s: number }>>("data/thresholds.yml")["dfa/fake-countdown"];
+const LIMITS = threshold<{ wait_ms: number; tolerance_s: number }>("dfa/fake-countdown");
 const CLOCK = loadYaml<{ countdown_clock: string[] }>("data/dark-patterns.yml").countdown_clock.map((p) => new RegExp(p));
 
 /** Seconds left on a countdown text: three or four numbers from the largest unit down; undefined when implausible. */

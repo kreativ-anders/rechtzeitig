@@ -19,15 +19,14 @@ import {
   type Declared,
   type Ecosystem,
   type Finding,
+  threshold,
 } from "../../../src/sdk.ts";
 
 const DATA = loadYaml<{
   popular: Partial<Record<Ecosystem, string[]>>;
   known: Partial<Record<Ecosystem, string[]>>;
 }>("data/packages.yml");
-const LIMITS = loadYaml<{ "security/hallucinated-packages": { min_length: number; max_distance: number } }>("data/thresholds.yml")[
-  "security/hallucinated-packages"
-];
+const LIMITS = threshold<{ min_length: number; max_distance: number }>("security/hallucinated-packages");
 
 const norm = (ecosystem: Ecosystem, name: string) => (ecosystem === "pypi" ? pypiName(name) : name);
 const POPULAR = new Map<Ecosystem, string[]>(Object.entries(DATA.popular).map(([e, l]) => [e as Ecosystem, l!.map((n) => norm(e as Ecosystem, n))]));

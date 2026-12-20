@@ -1,6 +1,6 @@
-import { contrast, defineCheck, loadYaml, msg, pass, skip, warn, type Finding, type Link, type Style } from "../../../src/sdk.ts";
+import { contrast, defineCheck, msg, pass, skip, warn, type Finding, type Link, type Style, threshold } from "../../../src/sdk.ts";
 
-const LIMITS = loadYaml<Record<string, { min_area_ratio: number; min_font_ratio: number; contrast: { readable: number; low: number } }>>("data/thresholds.yml")["privacy/consent-equal-choice"];
+const LIMITS = threshold<{ min_area_ratio: number; min_font_ratio: number; contrast: { readable: number; low: number } }>("privacy/consent-equal-choice");
 
 const area = (s: Style) => s.width * s.height;
 const round = (n: number) => Math.round(n * 10) / 10;

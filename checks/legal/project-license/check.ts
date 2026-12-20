@@ -1,9 +1,9 @@
 import {
   LICENSE_FILE, choices, defineRepoCheck, detectLicenseText, hasCommonsClause, inFamily, info, isSpdxException, licenseIds, loadYaml, msg, normalizeLicenseText, pass,
-  licenseChanges, readLicense, spdxStatus, warn, type Finding, type RepoContext,
+  licenseChanges, readLicense, spdxStatus, threshold, warn, type Finding, type RepoContext,
 } from "../../../src/sdk.ts";
 
-const { max_changed_pairs: MAX_CHANGED } = loadYaml<Record<string, { max_changed_pairs: number }>>("data/thresholds.yml")["legal/project-license"];
+const { max_changed_pairs: MAX_CHANGED } = threshold<{ max_changed_pairs: number }>("legal/project-license");
 const TEXTS = loadYaml<Record<string, string>>("data/license-texts.yml");
 const REFERENCE = Object.fromEntries(Object.entries(TEXTS).map(([id, text]) => [id, normalizeLicenseText(text)]));
 

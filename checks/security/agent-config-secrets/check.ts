@@ -1,4 +1,4 @@
-import { FIXTURES, capped, defineRepoCheck, fail, findSecrets, lineAt, loadYaml, msg, pass, skip, unreadResult, warn, type Finding } from "../../../src/sdk.ts";
+import { FIXTURES, capped, defineRepoCheck, fail, findSecrets, lineAt, loadYaml, msg, pass, skip, unreadResult, warn, type Finding, threshold } from "../../../src/sdk.ts";
 
 const AGENT = loadYaml<{
   instructions: string[];
@@ -8,9 +8,7 @@ const AGENT = loadYaml<{
   placeholder: string;
   secret_flag: string;
 }>("data/agent-files.yml");
-const LIMITS = loadYaml<{ "security/agent-config-secrets": { min_length: number; min_entropy: number } }>("data/thresholds.yml")[
-  "security/agent-config-secrets"
-];
+const LIMITS = threshold<{ min_length: number; min_entropy: number }>("security/agent-config-secrets");
 
 const AGENT_FILES = [...AGENT.instructions, ...AGENT.config].map((p) => new RegExp(p));
 const SECRET_KEY = new RegExp(AGENT.secret_key, "i");

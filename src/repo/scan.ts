@@ -5,7 +5,7 @@ import { execFileSync } from "node:child_process";
 import { closeSync, constants, existsSync, fstatSync, lstatSync, openSync, readdirSync, readSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 import { parse as parseYaml } from "yaml";
-import { loadYaml } from "../data.ts";
+import { threshold } from "../data.ts";
 import { errorMessage } from "../text.ts";
 import { gitmodulePaths, privateSources, unsupportedFiles } from "./coverage.ts";
 import { detectLicenseText, hasCommonsClause } from "./licenses.ts";
@@ -14,7 +14,7 @@ import { queryOsv } from "./osv.ts";
 import type { Component, RepoContext, RepoCoverage, UnreadReason } from "../sdk.ts";
 
 const SKIP_DIRS = new Set([".git", "node_modules", "vendor", ".venv", "venv", "dist", "build", ".next", "target"]);
-const LIMITS = loadYaml<{ repo: { max_file_bytes: number; max_lockfile_bytes: number; cache_bytes: number } }>("data/thresholds.yml").repo;
+const LIMITS = threshold<{ max_file_bytes: number; max_lockfile_bytes: number; cache_bytes: number }>("repo");
 const LFS_POINTER = /^version https:\/\/git-lfs\.github\.com\/spec\/v1\n/;
 
 export interface RepoOptions {

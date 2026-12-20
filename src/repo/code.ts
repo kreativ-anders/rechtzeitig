@@ -2,7 +2,7 @@
 // which run in the browser, and line-by-line pattern matching. Paths and languages come
 // from data/code-paths.yml, the patterns from each check's data file (data/insecure-code.yml, data/code-quality.yml).
 
-import { loadYaml } from "../data.ts";
+import { loadYaml, threshold } from "../data.ts";
 import type { Finding, Params, RepoContext } from "../sdk.ts";
 
 export const LANGUAGES = ["js", "python", "go", "php", "ruby", "shell", "env", "config"] as const;
@@ -15,7 +15,7 @@ interface PathData {
   client: { directive: string; components: string; server_names: string; vite_config: string };
 }
 const DATA = loadYaml<PathData>("data/code-paths.yml");
-const LIMITS = loadYaml<{ "source-code": { directive_lines: number; max_line_chars: number } }>("data/thresholds.yml")["source-code"];
+const LIMITS = threshold<{ directive_lines: number; max_line_chars: number }>("source-code");
 
 const any = (list: string[]) => new RegExp(list.join("|"));
 const SKIP = any(DATA.skip);

@@ -1,12 +1,25 @@
 import {
-  capped, codeFiles, defineCrossCheck, info, jsIncomplete, loadYaml, msg, pass, skip, thirdPartyServices, unreadResult, warn,
-  type Finding, type Language,
+  capped,
+  codeFiles,
+  defineCrossCheck,
+  info,
+  jsIncomplete,
+  loadYaml,
+  msg,
+  pass,
+  skip,
+  thirdPartyServices,
+  unreadResult,
+  warn,
+  type Finding,
+  type Language,
+  threshold,
 } from "../../../src/sdk.ts";
 
 const RANDOM = Object.fromEntries(
   Object.entries(loadYaml<{ random: Partial<Record<Language, string[]>> }>("data/dark-patterns.yml").random).map(([l, list]) => [l, (list ?? []).map((p) => new RegExp(p))]),
 ) as Partial<Record<Language, RegExp[]>>;
-const WINDOW = loadYaml<Record<string, { window_lines: number }>>("data/thresholds.yml")["legal/fake-scarcity"].window_lines;
+const WINDOW = threshold<{ window_lines: number }>("legal/fake-scarcity").window_lines;
 
 /** Code around a line as a visitor would read it: a placeholder or a concatenated variable becomes one word. */
 const asText = (code: string) =>

@@ -7,7 +7,7 @@ import { globSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isMap, isScalar, isSeq, LineCounter, parseDocument } from "yaml";
-import { loadYaml } from "./data.ts";
+import { loadYaml, threshold } from "./data.ts";
 import { DAY } from "./deadline.ts";
 import { readRegularFile } from "./repo/scan.ts";
 import { oneLine } from "./text.ts";
@@ -29,8 +29,8 @@ export const NEEDS_EXPIRY: readonly Category[] = ["accepted-risk"];
 const FIELDS = ["rule", "category", "reason", "expires"] as const;
 const TOP = ["suppress"] as const;
 
-const LIMITS = loadYaml<Record<string, { min_reason_chars: number; max_expiry_days: number }>>("data/thresholds.yml")["quality/suppressions"];
-const MAX_FILE_BYTES = loadYaml<{ repo: { max_file_bytes: number } }>("data/thresholds.yml").repo.max_file_bytes;
+const LIMITS = threshold<{ min_reason_chars: number; max_expiry_days: number }>("quality/suppressions");
+const MAX_FILE_BYTES = threshold<{ max_file_bytes: number }>("repo").max_file_bytes;
 /** Letters and digits only, lower case: "N/A" and "n.a." are the same placeholder. */
 const normalized = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 const PLACEHOLDERS = new Set(loadYaml<{ placeholders: string[] }>("data/suppressions.yml").placeholders.map(normalized));

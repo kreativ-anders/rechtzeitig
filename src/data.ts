@@ -14,3 +14,10 @@ export function loadYaml<T>(path: string | URL): T {
     throw new Error(`${url.pathname}: ${errorMessage(e)}`);
   }
 }
+
+/** One section of data/thresholds.yml, the numbers a check decides by. Throws when the section is missing. */
+export function threshold<T>(section: string): T {
+  const value = loadYaml<Record<string, T>>("data/thresholds.yml")[section];
+  if (value === undefined) throw new Error(`data/thresholds.yml: no section ${section}`);
+  return value;
+}

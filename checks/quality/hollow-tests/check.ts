@@ -1,10 +1,10 @@
-import { capped, codeFiles, defineRepoCheck, findInCode, lineAt, loadYaml, msg, pass, skip, toFindings, unreadResult, warn, type Finding, type Language, type PatternSet } from "../../../src/sdk.ts";
+import { capped, codeFiles, defineRepoCheck, findInCode, lineAt, loadYaml, msg, pass, skip, toFindings, unreadResult, warn, type Finding, type Language, type PatternSet, threshold } from "../../../src/sdk.ts";
 
 type Counts = Partial<Record<Language, string>>;
 const DATA = loadYaml<Record<string, { tautology: PatternSet; swallowed: PatternSet; config: PatternSet; skipped: Counts; focused: Counts; cases: Counts; assertions: Counts }>>(
   "data/code-quality.yml",
 )["quality/hollow-tests"];
-const LIMITS = loadYaml<Record<string, { min_skipped: number; max_skipped_share: number }>>("data/thresholds.yml")["quality/hollow-tests"];
+const LIMITS = threshold<{ min_skipped: number; max_skipped_share: number }>("quality/hollow-tests");
 const re = (counts: Counts, flags = "gm") => Object.fromEntries(Object.entries(counts).map(([l, p]) => [l, new RegExp(p, flags)])) as Partial<Record<Language, RegExp>>;
 const [CASES, ASSERTIONS, SKIPPED, FOCUSED] = [re(DATA.cases), re(DATA.assertions, "m"), re(DATA.skipped), re(DATA.focused)];
 const IN_TESTS = merge(DATA.tautology, DATA.swallowed);

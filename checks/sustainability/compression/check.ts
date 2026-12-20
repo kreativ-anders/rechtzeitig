@@ -1,7 +1,7 @@
-import { capped, defineCheck, loadYaml, msg, pass, siteRequests, skip, unique, warn, type Finding } from "../../../src/sdk.ts";
+import { capped, defineCheck, loadYaml, msg, pass, siteRequests, skip, unique, warn, type Finding, threshold } from "../../../src/sdk.ts";
 
 const { types } = loadYaml<{ compress: { types: string[] } }>("data/file-formats.yml").compress;
-const { min_bytes: MIN } = loadYaml<Record<string, { min_bytes: number }>>("data/thresholds.yml")["sustainability/compression"];
+const { min_bytes: MIN } = threshold<{ min_bytes: number }>("sustainability/compression");
 const TEXT = new Set(types);
 
 export default defineCheck({

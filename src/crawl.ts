@@ -1,6 +1,6 @@
 import type { Browser } from "playwright";
 import { capture, CodeCollector } from "./capture.ts";
-import { loadYaml } from "./data.ts";
+import { threshold } from "./data.ts";
 import { LANGUAGES, legalLinkPatterns, loadLanguages, matchLinks, primaryTag, type Language } from "./lang.ts";
 import { countries, emailDns, greenHosting, hostVariant, plainHttp, probe, sourceMaps, tlsInfo } from "./probe.ts";
 import { isPublicHost, publicAddresses, publicProxy, trustedStartHost } from "./net.ts";
@@ -45,9 +45,9 @@ export interface CrawlData {
 
 const SKIP_FILES = /\.(pdf|zip|gz|dmg|pkg|exe|msi|apk|jpe?g|png|gif|svg|webp|avif|ico|mp3|mp4|webm|xml|json|txt|ics|rss|atom)$/i;
 const SAMPLE_ORDER: Area[] = ["nav", "header", "footer", "main", "other", "banner"];
-const CRAWL = loadYaml<{ crawl: { legal_links_per_concept: number } }>("data/thresholds.yml").crawl;
+const CRAWL = threshold<{ legal_links_per_concept: number }>("crawl");
 const MAX_COUNTRY_LOOKUPS = 30;
-const COUNTDOWN = loadYaml<Record<string, { reload_ms: number; max_pages: number }>>("data/thresholds.yml")["dfa/fake-countdown"];
+const COUNTDOWN = threshold<{ reload_ms: number; max_pages: number }>("dfa/fake-countdown");
 const sleep = (ms: number) => new Promise((done) => setTimeout(done, Math.max(0, ms)));
 
 const isPage = (href: string | null): href is string => isWebUrl(href) && !SKIP_FILES.test(new URL(href).pathname);

@@ -2,7 +2,7 @@
 
 import { connect } from "node:tls";
 import { lookup, resolveMx, resolveTxt } from "node:dns/promises";
-import { loadYaml } from "./data.ts";
+import { loadYaml, threshold } from "./data.ts";
 import { DAY } from "./deadline.ts";
 import { BlockedHostError, fetchPublic, isIpOrLocal, pinned, publicAddresses } from "./net.ts";
 import { errorMessage, siteOf } from "./text.ts";
@@ -36,7 +36,7 @@ export async function probe(origin: string, userAgent: string, timeout: number, 
   );
 }
 
-const CODE = loadYaml<{ code: { max_file_chars: number; max_maps: number } }>("data/thresholds.yml").code;
+const CODE = threshold<{ max_file_chars: number; max_maps: number }>("code");
 /** The last `//# sourceMappingURL=` comment on a line of its own. */
 const MAP_COMMENT = /^[ \t]*\/\/[#@][ \t]*sourceMappingURL=([^\s'"]+)/gm;
 const INLINE_MAP = /^data:application\/json[^,]*;base64,(.*)$/i;

@@ -1,6 +1,6 @@
-import { defineCheck, loaded, loadYaml, msg, pass, skip, warn } from "../../../src/sdk.ts";
+import { defineCheck, loaded, msg, pass, skip, warn, threshold } from "../../../src/sdk.ts";
 
-const { min_share: MIN_SHARE } = loadYaml<Record<string, { min_share: number }>>("data/thresholds.yml")["sustainability/content-without-js"];
+const { min_share: MIN_SHARE } = threshold<{ min_share: number }>("sustainability/content-without-js");
 
 export default defineCheck({
   run(ctx) {
