@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { npmLock, runRepoCheck } from "../../../test/helpers.ts";
+import { licenseFamilies, loadYaml } from "../../../src/sdk.ts";
 
 const here = import.meta.dirname;
 
@@ -30,4 +31,9 @@ test("accepts dev dependencies and a project under AGPL itself", async () => {
 
 test("skips without license data", async () => {
   assert.equal((await runRepoCheck(here, { "yarn.lock": 'lib@^1:\n  version "1.0.0"\n' })).status, "skip");
+});
+
+test("every network_copyleft family of data/licenses.yml has its own message", () => {
+  const messages = loadYaml<{ messages: Record<string, Record<string, unknown>> }>("lang/en.yml").messages["legal/network-copyleft"];
+  assert.deepEqual(licenseFamilies("network_copyleft").filter((f) => typeof messages[f] !== "string"), []);
 });

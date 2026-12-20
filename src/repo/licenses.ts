@@ -152,6 +152,8 @@ const DATA = loadYaml<LicenseData>("data/licenses.yml");
 const FAMILIES = CATEGORIES.flatMap((category) =>
   Object.entries(DATA[category]).map(([family, pattern]) => ({ category, family, re: new RegExp(pattern, "i") })),
 );
+/** The family names of one category of data/licenses.yml, in file order. */
+export const licenseFamilies = (category: (typeof CATEGORIES)[number]): string[] => Object.keys(DATA[category]);
 const LINKING = DATA.linking_exceptions.map((p) => new RegExp(p, "i"));
 
 /** Restrictiveness, least first. An alternative counts as its most restrictive license. */

@@ -13,7 +13,7 @@ export { SOURCES, configsFor, hostOf, isCommentLine, repoOf } from "./repo/sourc
 export { loadSuppressions, SUPPRESSIONS_FILE } from "./suppress.ts";
 export {
   LICENSE_FILE, choices, compareVersions, dependencyLicenses, detectLicenseText, hasCommonsClause, inFamily, isSpdxException, licenseIds,
-  licenseChanges, normalizeLicenseText, networkCopyleft, offending, readLicense, spdxStatus, unavoidable, type Classified,
+  licenseChanges, licenseFamilies, normalizeLicenseText, networkCopyleft, offending, readLicense, spdxStatus, unavoidable, type Classified,
 } from "./repo/licenses.ts";
 import { dependencyLicenses, type LicenseInfo } from "./repo/licenses.ts";
 

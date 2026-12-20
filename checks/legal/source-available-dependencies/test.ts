@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { npmLock, runRepoCheck } from "../../../test/helpers.ts";
+import { licenseFamilies, loadYaml } from "../../../src/sdk.ts";
 
 const here = import.meta.dirname;
 
@@ -36,4 +37,9 @@ test("accepts dev dependencies", async () => {
 // Ported from the former legal/licenses test: every restricted pattern in data/licenses.yml is reached.
 test("warns for proprietary and commercial dependencies", async () => {
   for (const license of ["proprietary", "LicenseRef-commercial"]) assert.equal((await run(license)).status, "warn", license);
+});
+
+test("every source_available family of data/licenses.yml has its own message", () => {
+  const messages = loadYaml<{ messages: Record<string, Record<string, unknown>> }>("lang/en.yml").messages["legal/source-available-dependencies"];
+  assert.deepEqual(licenseFamilies("source_available").filter((f) => typeof messages[f] !== "string"), []);
 });
