@@ -1,15 +1,12 @@
-import { capped, defineCheck, info, jsIncomplete, loadYaml, msg, pageLinks, pass, skip, unique, warn, type Finding } from "../../../src/sdk.ts";
-
-const PRICE = new RegExp(loadYaml<{ price: string[] }>("data/shop.yml").price.join("|"), "i");
-const flat = (text: string) => text.replace(/\s+/g, " ");
+import { capped, defineCheck, info, isShopPage, jsIncomplete, msg, pass, skip, struckPrices, warn, type Finding } from "../../../src/sdk.ts";
 
 export default defineCheck({
   run(ctx) {
     // Shop pages as legal/price-details finds them: a price with cents and a cart, checkout or buy link.
-    const shopPages = ctx.sitePages.filter((p) => PRICE.test(flat(p.js.text)) && pageLinks(p).some((l) => ctx.says("shop", l.label)));
+    const shopPages = ctx.sitePages.filter((p) => isShopPage(ctx, p));
     if (!shopPages.length) return skip(msg("none", { count: ctx.sitePages.length }));
     const found: Finding[] = shopPages.flatMap((page) => {
-      const struck = unique([...page.js.struck, ...page.noJs.struck].map(flat), (s) => s).filter((s) => PRICE.test(s));
+      const struck = struckPrices(page);
       return struck.length && ctx.says("rrp", page.js.text) ? [{ key: "rrp", params: { where: ctx.short(page.url), price: struck[0] } }] : [];
     });
     if (found.length) return warn(msg("found", { count: found.length }), capped(found));

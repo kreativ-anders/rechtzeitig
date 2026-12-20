@@ -261,6 +261,30 @@ export function linkedPageResult(ctx: ScanContext, concept: LegalConcept): Resul
   return pass(msg("found", { page, where }));
 }
 
+/** A legal text on its own linked page, else in the T&Cs when they contain its `wording` (lang/*.yml), as withdrawal instructions or the accessibility statement may be. */
+export function pageOrTerms(ctx: ScanContext, concept: LegalConcept, wording: string): { page: Page; inTerms: boolean } | undefined {
+  const own = loadedPage(ctx, concept);
+  if (own) return { page: own, inTerms: false };
+  const terms = loadedPage(ctx, "terms");
+  if (terms && ctx.says(wording, terms.js.text)) return { page: terms, inTerms: true };
+  return undefined;
+}
+
+/** Legal pages that show amounts (share capital, fees) but offer nothing, left out where a check looks for offers. */
+export const INFO_CONCEPTS: readonly LegalConcept[] = ["imprint", "privacy", "terms", "withdrawal_info"];
+
+// ---------- Shop pages
+
+const SHOP_PRICE = new RegExp(loadYaml<{ price: string[] }>("data/shop.yml").price.join("|"), "i");
+/** Text with every run of white space as one space, as prices are matched. */
+export const oneSpace = (text: string) => text.replace(/\s+/g, " ");
+/** true for a price with cents (`price` in data/shop.yml) in text whose white space is `oneSpace`. */
+export const isPrice = (text: string) => SHOP_PRICE.test(text);
+/** A shop page shows a price with cents and has a cart, checkout or buy link or button. */
+export const isShopPage = (ctx: ScanContext, page: Page) => isPrice(oneSpace(page.js.text)) && pageLinks(page).some((l) => ctx.says("shop", l.label));
+/** Struck-through prices of a page, from both loads, without repeats. */
+export const struckPrices = (page: Page): string[] => unique([...page.js.struck, ...page.noJs.struck].map(oneSpace), (s) => s).filter(isPrice);
+
 const APP_STORES = loadYaml<{ app_store: string[] }>("data/shop.yml").app_store;
 const LOGIN_FIELDS = threshold<{ login_form_max_fields: number }>("common").login_form_max_fields;
 /** A link into an app store (data/shop.yml `app_store`): the function would need an app download. */
