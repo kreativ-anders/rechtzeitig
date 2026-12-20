@@ -1,6 +1,7 @@
 import {
   DECLARING,
   FIXTURES,
+  LOCKFILE_OF,
   baseOf,
   capped,
   declaredDependencies,
@@ -23,9 +24,7 @@ import {
 const DATA = loadYaml<{
   popular: Partial<Record<Ecosystem, string[]>>;
   known: Partial<Record<Ecosystem, string[]>>;
-  managers: Record<string, Record<string, string[]>>;
 }>("data/packages.yml");
-const MANAGER_LOCKS = new Set(Object.values(DATA.managers).flatMap((ms) => Object.values(ms).flat()));
 const LIMITS = loadYaml<{ "security/hallucinated-packages": { min_length: number; max_distance: number } }>("data/thresholds.yml")[
   "security/hallucinated-packages"
 ];
@@ -83,8 +82,8 @@ export default defineRepoCheck({
     for (const d of declared) byManifest.set(d.manifest, [...(byManifest.get(d.manifest) ?? []), d]);
     for (const [manifest, deps] of byManifest) {
       const locks = lockfilesFor(repo, manifest);
-      // Another manager's lockfile next to it that the scan cannot read (bun.lock): that one may be the real lock.
-      const unread = repo.files.some((f) => dirOf(f) === dirOf(manifest) && MANAGER_LOCKS.has(baseOf(f)) && !parsed.has(f));
+      // A lockfile of this manifest next to it that the scan cannot read (bun.lock): that one may be the real lock.
+      const unread = repo.files.some((f) => dirOf(f) === dirOf(manifest) && LOCKFILE_OF.get(baseOf(f))?.manifest === baseOf(manifest) && !parsed.has(f));
       if (locks.length && !unread) {
         compared++;
         const locked = new Set(repo.components.filter((c) => locks.includes(c.source)).map((c) => norm(c.ecosystem, c.name)));

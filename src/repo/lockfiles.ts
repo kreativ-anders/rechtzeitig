@@ -1,7 +1,9 @@
 // One small parser per lockfile. Each returns components without purl; purl() adds it.
 
 import { parse as parseYaml, parseAllDocuments } from "yaml";
+import { loadYaml } from "../data.ts";
 import type { Component, Ecosystem } from "../sdk.ts";
+import { baseOf } from "../text.ts";
 
 type Parsed = Omit<Component, "purl" | "source">;
 type Parser = (text: string) => Parsed[];
@@ -9,6 +11,7 @@ type Parser = (text: string) => Parsed[];
 /** Lockfile name → parser. A new ecosystem is one entry here plus purl() below. */
 export const LOCKFILES: Record<string, Parser> = {
   "package-lock.json": npmLock,
+  "npm-shrinkwrap.json": npmLock,
   "pnpm-lock.yaml": pnpmLock,
   "yarn.lock": yarnLock,
   "composer.lock": composerLock,
@@ -27,15 +30,28 @@ export function parserFor(path: string): Parser | undefined {
   return Object.hasOwn(LOCKFILES, name) ? LOCKFILES[name] : undefined;
 }
 
-/** Manifest name → lockfiles that lock it. go.mod pins exact versions itself. */
-export const MANIFESTS: Record<string, string[]> = {
-  "package.json": ["package-lock.json", "pnpm-lock.yaml", "yarn.lock", "bun.lock", "bun.lockb"],
-  "composer.json": ["composer.lock"],
-  "pubspec.yaml": ["pubspec.lock"],
-  "Cargo.toml": ["Cargo.lock"],
-  "pyproject.toml": ["uv.lock", "poetry.lock", "requirements.txt", "pdm.lock"],
-  "go.mod": ["go.mod"],
-};
+const PACKAGES = loadYaml<{ lockfiles: Record<string, Record<string, Record<string, string[]>>>; partial_locks: Record<string, string[]> }>("data/packages.yml");
+
+/** Lockfile name → its ecosystem, the manifest it locks and the package manager that writes it (data/packages.yml `lockfiles`). */
+export const LOCKFILE_OF = new Map<string, { ecosystem: string; manifest: string; manager: string }>(
+  Object.entries(PACKAGES.lockfiles).flatMap(([ecosystem, manifests]) =>
+    Object.entries(manifests).flatMap(([manifest, managers]) =>
+      Object.entries(managers).flatMap(([manager, files]) => files.map((file) => [file, { ecosystem, manifest, manager }] as const)),
+    ),
+  ),
+);
+
+/** Manifest name → the lockfiles that lock it, with a parser or without. Only parsed ones can be compared (lockfilesFor()). */
+export const LOCKS: Record<string, string[]> = {};
+for (const [file, { manifest }] of LOCKFILE_OF) (LOCKS[manifest] ??= []).push(file);
+
+/** Manifest name → files that lock it for an SBOM: its lockfiles and pinned lists that may hold only part of it (`partial_locks`). */
+export const MANIFESTS: Record<string, string[]> = Object.fromEntries(
+  Object.entries(LOCKS).map(([manifest, locks]) => [manifest, [...locks, ...(PACKAGES.partial_locks[manifest] ?? [])]]),
+);
+
+/** true for a lockfile of data/packages.yml or a file with a parser (requirements*.txt, go.mod). */
+export const isLockfile = (path: string) => LOCKFILE_OF.has(baseOf(path)) || !!parserFor(path);
 
 export function purl(c: { ecosystem: Ecosystem; name: string; version: string }): string {
   const v = encodeURIComponent(c.version);

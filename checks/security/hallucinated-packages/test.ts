@@ -114,3 +114,18 @@ test("reads a pnpm-lock.yaml with several documents", async () => {
   const result = await runRepoCheck(here, files);
   assert.deepEqual(result.raw.details?.map((d) => [d.key, d.params?.name]), [["not_locked", "picomatch-extra"]]);
 });
+
+test("compares pyproject.toml with uv.lock even when an unread Pipfile.lock lies next to it", async () => {
+  const files = {
+    "pyproject.toml": '[project]\nname = "app"\ndependencies = ["fastapi>=0.110"]\n',
+    "uv.lock": 'version = 1\n\n[[package]]\nname = "requests"\nversion = "2.32.3"\nsource = { registry = "https://pypi.org/simple" }\n',
+    "Pipfile.lock": "{}",
+  };
+  const result = await runRepoCheck(here, files);
+  assert.deepEqual(result.raw.details?.map((d) => [d.key, d.params?.name]), [["not_locked", "fastapi"]]);
+});
+
+test("requirements.txt next to pyproject.toml is no lockfile to compare with", async () => {
+  const files = { "pyproject.toml": '[project]\nname = "app"\ndependencies = ["fastapi>=0.110"]\n', "requirements.txt": "flask==3.0.0\n" };
+  assert.equal((await runRepoCheck(here, files)).status, "pass");
+});

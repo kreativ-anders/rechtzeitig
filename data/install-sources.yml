@@ -3,7 +3,7 @@
 
 # Lockfiles whose format records a hash for every download (integrity, checksum); an entry from a
 # registry or tarball URL without one is installed unchecked.
-integrity_in: [package-lock.json, pnpm-lock.yaml, yarn.lock]
+integrity_in: [package-lock.json, npm-shrinkwrap.json, pnpm-lock.yaml, yarn.lock]
 
 # A resolved source (Component.resolved) or manifest spec that is a git repository.
 git: '^(?:git\+|git:|github:|gitlab:|bitbucket:|ssh:)|\.git(?:[#?]|$)|^https://codeload\.github\.com/'

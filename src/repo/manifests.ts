@@ -4,9 +4,10 @@
 import { parse as parseYaml } from "yaml";
 import { loadYaml } from "../data.ts";
 import { baseOf, dirOf } from "../text.ts";
+import { LOCKS } from "./lockfiles.ts";
 import type { Ecosystem, RepoContext } from "../sdk.ts";
 
-const DATA = loadYaml<{ python_lockfiles: string[]; composer_platform: string; npm_non_registry: string }>("data/packages.yml");
+const DATA = loadYaml<{ composer_platform: string; npm_non_registry: string }>("data/packages.yml");
 const COMPOSER_PLATFORM = new RegExp(DATA.composer_platform, "i");
 const NPM_NON_REGISTRY = new RegExp(DATA.npm_non_registry);
 
@@ -273,19 +274,10 @@ export function ownName(repo: RepoContext, manifest: string): string | undefined
   return undefined;
 }
 
-/** Lockfile names per manifest, as this module compares them. */
-const LOCKS: Record<string, string[]> = {
-  "package.json": ["package-lock.json", "npm-shrinkwrap.json", "pnpm-lock.yaml", "yarn.lock"],
-  "composer.json": ["composer.lock"],
-  "pubspec.yaml": ["pubspec.lock"],
-  "Cargo.toml": ["Cargo.lock"],
-  "pyproject.toml": DATA.python_lockfiles,
-};
-
 /**
  * Lockfiles that lock this manifest: in its own folder, or in a parent folder when that lockfile names the
- * manifest's folder (npm, pnpm and yarn workspaces) or its package (Cargo and uv workspaces). Only lockfiles
- * the scan parsed count; for the others nothing can be compared.
+ * manifest's folder (npm, pnpm and yarn workspaces) or its package (Cargo and uv workspaces). Lockfiles from
+ * data/packages.yml `lockfiles`; only those the scan parsed count, for the others nothing can be compared.
  */
 export function lockfilesFor(repo: RepoContext, manifest: string): string[] {
   const locks = LOCKS[baseOf(manifest)] ?? [];

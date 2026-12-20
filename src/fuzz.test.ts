@@ -64,6 +64,8 @@ const SAMPLES: Record<string, string> = {
   "requirements.txt": "requests==2.31.0\nflask[async]==3.0.0 ; python_version > '3.8'\n# comment\n",
   "go.mod": "module x\n\nrequire (\n\tgithub.com/a/b v1.2.3\n)\n\nrequire github.com/e/f v2.0.0\n",
 };
+// npm-shrinkwrap.json has the format of package-lock.json.
+SAMPLES["npm-shrinkwrap.json"] = SAMPLES["package-lock.json"];
 
 // Values of the wrong type where a parser expects objects, strings or lists.
 const ODD = [null, 0, -1, 1e308, true, "", "x", [], [null], {}, { version: null }, { version: 1 }, { name: [] }, "__proto__"];
