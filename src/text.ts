@@ -101,6 +101,15 @@ export const baseOf = (path: string) => path.slice(path.lastIndexOf("/") + 1);
 /** true for http:// and https:// URLs. */
 export const isWebUrl = (url: string | null | undefined): url is string => !!url && /^https?:/i.test(url);
 
+/** Host name of an http(s) URL, without user, password or port; undefined for other or invalid URLs (empty or javascript: form actions). */
+export function webHost(url: string | null | undefined): string | undefined {
+  try {
+    return isWebUrl(url) ? new URL(url).hostname : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /** First line of an error, preferring the network cause (ECONNREFUSED, CERT_HAS_EXPIRED) over fetch's "fetch failed". */
 export function errorMessage(e: unknown): string {
   const err = e as { message?: unknown; cause?: { code?: unknown; message?: unknown } } | undefined;

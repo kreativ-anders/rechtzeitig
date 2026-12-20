@@ -1,13 +1,6 @@
-import { CODE_FILES, capped, defineCrossCheck, grepFiles, info, isWebUrl, loaded, loadYaml, msg, needLegalPage, pass, skip, warn, type Finding } from "../../../src/sdk.ts";
+import { CODE_FILES, capped, defineCrossCheck, grepFiles, info, loaded, loadYaml, msg, needLegalPage, pass, skip, warn, webHost, type Finding } from "../../../src/sdk.ts";
 
 const EEA = new Set(loadYaml<{ eea: string[] }>("data/countries.yml").eea);
-const hostOf = (url: string) => {
-  try {
-    return isWebUrl(url) ? new URL(url).hostname : undefined;
-  } catch {
-    return undefined;
-  }
-};
 
 interface Receiver {
   name: string;
@@ -30,7 +23,7 @@ export default defineCrossCheck({
     // from the load without JavaScript where the load with JavaScript failed.
     for (const p of ctx.observedPages) {
       for (const f of (loaded(p.js) ? p.js : p.noJs).forms) {
-        const host = hostOf(f.action);
+        const host = webHost(f.action);
         if (!host || !ctx.isThirdParty(host)) continue;
         const vendor = ctx.vendor(host);
         const name = vendor?.name ?? host;

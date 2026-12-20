@@ -4,7 +4,7 @@ import { baseOf, hostIn, siteOf } from "./text.ts";
 
 export { loadYaml, threshold } from "./data.ts";
 import { loadYaml, threshold } from "./data.ts";
-export { baseOf, dirOf, isWebUrl } from "./text.ts";
+export { baseOf, dirOf, isWebUrl, webHost } from "./text.ts";
 export { LOCKFILE_OF, MANIFESTS, isLockfile, pnpmDocuments } from "./repo/lockfiles.ts";
 import { MANIFESTS } from "./repo/lockfiles.ts";
 export { DECLARING, declaredDependencies, lockfilesFor, ownName, pipGitRef, pypiName, type Declared } from "./repo/manifests.ts";
