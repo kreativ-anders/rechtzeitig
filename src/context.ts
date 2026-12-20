@@ -2,13 +2,20 @@ import { legalLinkPatterns, matchLinks, patternsFor, type Language } from "./lan
 import type { Registry } from "./registry.ts";
 import { escapeRegExp, isWebUrl, normalize, siteOf, withoutHash } from "./text.ts";
 import type { CrawlData } from "./crawl.ts";
-import { LEGAL_CONCEPTS, loaded, pageLinks, unique, type Page, type ScanContext, type Snapshot } from "./sdk.ts";
+import { LEGAL_CONCEPTS, loaded, pageLinks, unique, type Link, type Page, type ScanContext, type Snapshot } from "./sdk.ts";
 
 export interface ContextOptions {
   languages: string[];
   subscriptions: boolean;
   sales: boolean;
 }
+
+/**
+ * Links whose label names `concept`. Legal-page links are wording from the law: they are matched with the link words
+ * of every language in lang/ (LEGAL_CONCEPTS), the others with the scan language only.
+ */
+export const conceptLinks = (lang: Language, concept: string, links: Link[]): Link[] =>
+  matchLinks(LEGAL_CONCEPTS.includes(concept) ? { ...lang, links: legalLinkPatterns() } : lang, concept, links);
 
 /** Wraps crawl results with the helpers checks use. Also used by tests to build contexts by hand. */
 export function createContext(data: CrawlData, lang: Language, registry: Registry, opts: ContextOptions): ScanContext {
@@ -39,8 +46,7 @@ export function createContext(data: CrawlData, lang: Language, registry: Registr
     observedPages,
     jsFailed: observedPages.filter((p) => !loaded(p.js)),
     page,
-    // Legal-page links are wording from the law: match them with the link words of every language, not only the scan language.
-    links: (concept, from) => matchLinks(LEGAL_CONCEPTS.includes(concept) ? { ...lang, links: legalLinkPatterns() } : lang, concept, Array.isArray(from) ? from : from.links),
+    links: (concept, from) => conceptLinks(lang, concept, Array.isArray(from) ? from : from.links),
     says: (concept, text) => {
       const group = lang.text[concept] ? "text" : "links";
       const t = normalize(text);

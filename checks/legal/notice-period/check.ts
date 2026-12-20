@@ -1,4 +1,4 @@
-import { defineCheck, info, loaded, msg, pass, skip, warn, type Finding, type ScanContext, threshold } from "../../../src/sdk.ts";
+import { defineCheck, info, loaded, msg, pass, skip, warn, threshold, type Finding, type ScanContext } from "../../../src/sdk.ts";
 
 const LIMITS = threshold<{ max_notice_months: number; max_renewal_months: number }>("legal/notice-period");
 

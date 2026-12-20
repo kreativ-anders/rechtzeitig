@@ -1,4 +1,4 @@
-import { capped, codeFiles, defineRepoCheck, findInCode, lineAt, loadYaml, msg, pass, skip, toFindings, unreadResult, warn, type Finding, type Language, type PatternSet, threshold } from "../../../src/sdk.ts";
+import { capped, codeFiles, defineRepoCheck, findInCode, lineAt, loadYaml, msg, pass, skip, toFindings, unreadResult, warn, threshold, type Finding, type Language, type PatternSet } from "../../../src/sdk.ts";
 
 type Counts = Partial<Record<Language, string>>;
 const DATA = loadYaml<Record<string, { tautology: PatternSet; swallowed: PatternSet; config: PatternSet; skipped: Counts; focused: Counts; cases: Counts; assertions: Counts }>>(

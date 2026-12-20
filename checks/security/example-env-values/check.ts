@@ -1,4 +1,4 @@
-import { FIXTURES, capped, defineRepoCheck, entropy, loadYaml, msg, pass, skip, unreadResult, warn, type Finding, threshold } from "../../../src/sdk.ts";
+import { FIXTURES, capped, defineRepoCheck, entropy, loadYaml, msg, pass, skip, unreadResult, warn, threshold, type Finding } from "../../../src/sdk.ts";
 
 const DATA = loadYaml<Record<string, Record<string, string>>>("data/insecure-code.yml")["security/example-env-values"];
 const LIMITS = threshold<{ min_length: number; min_entropy: number }>("security/example-env-values");

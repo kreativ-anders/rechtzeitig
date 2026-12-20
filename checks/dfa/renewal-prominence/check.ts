@@ -1,4 +1,4 @@
-import { capped, contrast, defineCheck, info, jsIncomplete, loadYaml, msg, oneDecimal, pass, skip, warn, type Finding, type OfferText, threshold } from "../../../src/sdk.ts";
+import { capped, contrast, defineCheck, info, jsIncomplete, loadYaml, msg, oneDecimal, pass, skip, warn, threshold, type Finding, type OfferText } from "../../../src/sdk.ts";
 
 const PRICE = loadYaml<{ price: string[] }>("data/shop.yml").price.map((p) => new RegExp(p, "i"));
 const LIMITS = threshold<{ min_font_ratio: number; min_contrast: number }>("dfa/renewal-prominence");

@@ -1,4 +1,4 @@
-import { defineCheck, info, jsIncomplete, msg, pass, siteCookies, skip, warn, type Finding, threshold } from "../../../src/sdk.ts";
+import { defineCheck, info, jsIncomplete, msg, pass, siteCookies, skip, warn, threshold, type Finding } from "../../../src/sdk.ts";
 
 const MAX_DAYS = threshold<{ max_days: number }>("privacy/cookie-lifetime").max_days;
 const DAY_MS = 24 * 60 * 60 * 1000;

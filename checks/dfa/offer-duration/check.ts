@@ -1,4 +1,4 @@
-import { INFO_CONCEPTS, capped, defineCheck, loadYaml, loaded, msg, pass, skip, warn, type Finding, type Page, threshold } from "../../../src/sdk.ts";
+import { INFO_CONCEPTS, capped, defineCheck, loadYaml, loaded, msg, pass, skip, warn, threshold, type Finding, type Page } from "../../../src/sdk.ts";
 
 const DATE = new RegExp(loadYaml<{ date: string[] }>("data/shop.yml").date.join("|"));
 const CONTEXT = threshold<{ context_lines: number }>("dfa/offer-duration").context_lines;

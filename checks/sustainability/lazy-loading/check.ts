@@ -1,4 +1,4 @@
-import { capped, defineCheck, isWebUrl, msg, pass, skip, unique, warn, type Finding, threshold } from "../../../src/sdk.ts";
+import { capped, defineCheck, isWebUrl, msg, pass, skip, unique, warn, threshold, type Finding } from "../../../src/sdk.ts";
 
 /** Smaller images (tracking pixels, icons) are not worth deferring. CSS pixels. */
 const { min_size: MIN_SIZE } = threshold<{ min_size: number }>("sustainability/lazy-loading");

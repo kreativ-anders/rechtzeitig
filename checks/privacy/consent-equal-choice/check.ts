@@ -1,4 +1,4 @@
-import { contrast, defineCheck, msg, oneDecimal, pass, skip, warn, type Finding, type Link, type Style, threshold } from "../../../src/sdk.ts";
+import { contrast, defineCheck, msg, oneDecimal, pass, skip, warn, threshold, type Finding, type Link, type Style } from "../../../src/sdk.ts";
 
 const LIMITS = threshold<{ min_area_ratio: number; min_font_ratio: number; contrast: { readable: number; low: number } }>("privacy/consent-equal-choice");
 

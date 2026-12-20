@@ -1,4 +1,4 @@
-import { capped, defineCrossCheck, info, msg, pass, siteCode, skip, warn, type Finding, threshold } from "../../../src/sdk.ts";
+import { capped, defineCrossCheck, info, msg, pass, siteCode, skip, warn, threshold, type Finding } from "../../../src/sdk.ts";
 
 /** Bundler prefixes and relative parts in front of a source path: webpack://app/./src/x.ts → src/x.ts. */
 const PREFIX = /^(?:[a-z][\w+.-]*:\/\/[^/]*\/?)?(?:\.{1,2}\/|\/)*/i;

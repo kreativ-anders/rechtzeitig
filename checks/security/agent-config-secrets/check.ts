@@ -1,4 +1,4 @@
-import { FIXTURES, capped, defineRepoCheck, entropy, fail, findSecrets, lineAt, loadYaml, msg, pass, skip, unreadResult, warn, type Finding, threshold } from "../../../src/sdk.ts";
+import { FIXTURES, capped, defineRepoCheck, entropy, fail, findSecrets, lineAt, loadYaml, msg, pass, skip, unreadResult, warn, threshold, type Finding } from "../../../src/sdk.ts";
 
 const AGENT = loadYaml<{
   instructions: string[];

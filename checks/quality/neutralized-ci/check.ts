@@ -1,4 +1,4 @@
-import { WORKFLOWS, capped, codeFiles, defineRepoCheck, findInCode, loadYaml, msg, pass, skip, toFindings, unreadResult, warn, type Finding, type PatternSet, threshold } from "../../../src/sdk.ts";
+import { WORKFLOWS, capped, codeFiles, defineRepoCheck, findInCode, loadYaml, msg, pass, skip, toFindings, unreadResult, warn, threshold, type Finding, type PatternSet } from "../../../src/sdk.ts";
 
 const DATA = loadYaml<Record<string, { check_words: string; harmless_steps: string; commands: PatternSet; suppressions: PatternSet }>>("data/code-quality.yml")["quality/neutralized-ci"];
 const LIMITS = threshold<{ top_lines: number; min_files: number; min_share: number }>("quality/neutralized-ci");
