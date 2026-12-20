@@ -5,38 +5,40 @@
 # registry or tarball URL without one is installed unchecked.
 integrity_in: [package-lock.json, npm-shrinkwrap.json, pnpm-lock.yaml, yarn.lock]
 
-# A resolved source (Component.resolved) or manifest spec that is a git repository.
+# A resolved source (Component.resolved) or manifest spec that is a git repository (also a private source in the coverage).
 git: '^(?:git\+|git:|github:|gitlab:|bitbucket:|ssh:)|\.git(?:[#?]|$)|^https://codeload\.github\.com/'
 # A full commit hash, in a ref or anywhere in a resolved git URL (after "#", "=", "/" or "@").
 commit: '^(?:[0-9a-f]{40}|[0-9a-f]{64})$'
 commit_in_url: '[#=/@](?:[0-9a-f]{40}|[0-9a-f]{64})(?![0-9a-f])'
 # A resolved source downloaded without TLS (a finding only without a hash).
 http: '^(?:[a-z]+\+)?http://'
-# A pip requirement from git, in the files of `configs` with `pip_git: true`: "git+https://host/repo.git@ref#egg=name".
+# A pip requirement from git, in the files of `configs` with `pip_git: true` (also a private source in the coverage): "git+https://host/repo.git@ref#egg=name".
 pip_git: '(?:^|\s|@\s*)(git\+[^\s;]+)'
 
-# Package manager configs, file path (regular expression) → patterns checked line by line, the first
-# that matches a line counts. Group 1, when there is one, is the URL (only its host is reported).
-# Each turns TLS off or allows plain HTTP, so each finding fails.
+# Package manager configs, file path (regular expression) → patterns checked line by line (comment lines left
+# out). `registry`: a line that sets a registry or index, group 1 the URL; src/repo/coverage.ts names hosts
+# outside the public registries as private sources, and an `http://` URL is the finding `http_registry`.
+# `rules`: the first that matches a line counts, before `registry`. Each rule and an http registry turn TLS
+# off or allow plain HTTP, so each finding fails.
 configs:
   - files: '(?:^|/)\.npmrc$'
+    registry: '^\s*(?:@[\w.-]+:)?registry\s*=\s*["'']?([^"''\s]+)'
     rules:
       - { key: strict_ssl, pattern: '^\s*strict-ssl\s*=\s*["'']?false\b' }
-      - { key: http_registry, pattern: '^\s*(?:@[\w.-]+:)?registry\s*=\s*["'']?(http://[^"''\s]+)' }
   - files: '(?:^|/)\.yarnrc$'
+    registry: '^\s*registry\s+["'']?([^"''\s]+)'
     rules:
       - { key: strict_ssl, pattern: '^\s*strict-ssl\s+["'']?false\b' }
-      - { key: http_registry, pattern: '^\s*registry\s+["'']?(http://[^"''\s]+)' }
   - files: '(?:^|/)\.yarnrc\.yml$'
+    registry: '^\s*npmRegistryServer\s*:\s*["'']?([^"''\s]+)'
     rules:
       - { key: strict_ssl, pattern: '^\s*enableStrictSsl\s*:\s*["'']?false\b' }
-      - { key: http_registry, pattern: '^\s*npmRegistryServer\s*:\s*["'']?(http://[^"''\s]+)' }
   - files: '(?:^|/)requirements(?:[^/]*|/.*)\.txt$'
     pip_git: true
+    registry: '^\s*(?:-i|--index-url|--extra-index-url|-f|--find-links)[\s=]+(\S+)'
     rules:
       - { key: trusted_host, pattern: '^\s*--trusted-host[\s=]+\S' }
-      - { key: http_registry, pattern: '^\s*(?:-i|--index-url|--extra-index-url|-f|--find-links)[\s=]+(http://\S+)' }
   - files: '(?:^|/)pip\.(?:conf|ini)$'
+    registry: '^\s*(?:index-url|extra-index-url|find-links)\s*[=:]\s*(\S+)'
     rules:
       - { key: trusted_host, pattern: '^\s*trusted-host\s*[=:]' }
-      - { key: http_registry, pattern: '^\s*(?:index-url|extra-index-url|find-links)\s*[=:]\s*(http://\S+)' }

@@ -9,6 +9,7 @@ export { LOCKFILE_OF, MANIFESTS, isLockfile, pnpmDocuments } from "./repo/lockfi
 import { MANIFESTS } from "./repo/lockfiles.ts";
 export { DECLARING, declaredDependencies, lockfilesFor, ownName, pipGitRef, pypiName, type Declared } from "./repo/manifests.ts";
 export { satisfies } from "./repo/semver.ts";
+export { SOURCES, configsFor, hostOf, isCommentLine, repoOf } from "./repo/sources.ts";
 export { loadSuppressions, SUPPRESSIONS_FILE } from "./suppress.ts";
 export {
   LICENSE_FILE, choices, compareVersions, dependencyLicenses, detectLicenseText, hasCommonsClause, inFamily, licenseIds,
