@@ -1,12 +1,14 @@
 import {
   DECLARING,
   FIXTURES,
+  baseOf,
   capped,
   declaredDependencies,
   defineRepoCheck,
+  dirOf,
   info,
-  lockfilesFor,
   loadYaml,
+  lockfilesFor,
   msg,
   ownName,
   pass,
@@ -24,7 +26,6 @@ const DATA = loadYaml<{
   managers: Record<string, Record<string, string[]>>;
 }>("data/packages.yml");
 const MANAGER_LOCKS = new Set(Object.values(DATA.managers).flatMap((ms) => Object.values(ms).flat()));
-const dirOf = (path: string) => (path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "");
 const LIMITS = loadYaml<{ "security/hallucinated-packages": { min_length: number; max_distance: number } }>("data/thresholds.yml")[
   "security/hallucinated-packages"
 ];
@@ -69,7 +70,7 @@ function lookalike(ecosystem: Ecosystem, name: string): { of: string; how: "typo
 
 export default defineRepoCheck({
   run(repo) {
-    const manifests = repo.files.filter((f) => !FIXTURES.test(f) && (DECLARING as readonly string[]).includes(f.split("/").pop() ?? ""));
+    const manifests = repo.files.filter((f) => !FIXTURES.test(f) && (DECLARING as readonly string[]).includes(baseOf(f)));
     const declared = manifests.flatMap((m) => declaredDependencies(repo, m)).filter((d) => d.kind === "registry");
     if (!declared.length) return skip(msg("no_dependencies"));
     // Packages of this repository (workspace members) are linked, never in a lockfile's package list.
@@ -83,7 +84,7 @@ export default defineRepoCheck({
     for (const [manifest, deps] of byManifest) {
       const locks = lockfilesFor(repo, manifest);
       // Another manager's lockfile next to it that the scan cannot read (bun.lock): that one may be the real lock.
-      const unread = repo.files.some((f) => dirOf(f) === dirOf(manifest) && MANAGER_LOCKS.has(f.split("/").pop() ?? "") && !parsed.has(f));
+      const unread = repo.files.some((f) => dirOf(f) === dirOf(manifest) && MANAGER_LOCKS.has(baseOf(f)) && !parsed.has(f));
       if (locks.length && !unread) {
         compared++;
         const locked = new Set(repo.components.filter((c) => locks.includes(c.source)).map((c) => norm(c.ecosystem, c.name)));

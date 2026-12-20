@@ -1,6 +1,7 @@
 import {
   DECLARING,
   FIXTURES,
+  baseOf,
   capped,
   declaredDependencies,
   defineRepoCheck,
@@ -37,7 +38,6 @@ const CONFIGS = DATA.configs.map((c) => ({ files: new RegExp(c.files), pip: !!c.
 // Every config finding turns a TLS or HTTP protection off.
 const FAILING = new Set(DATA.configs.flatMap((c) => c.rules.map((r) => r.key)).concat("http"));
 
-const baseOf = (path: string) => path.split("/").pop() ?? "";
 /** Host of a URL, never user, password, path or query: a token in the URL stays out of the report. */
 function hostOf(url: string): string {
   try {

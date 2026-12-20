@@ -1,11 +1,13 @@
 import {
   FIXTURES,
-  info,
+  baseOf,
   capped,
   declaredDependencies,
   defineRepoCheck,
-  lockfilesFor,
+  dirOf,
+  info,
   loadYaml,
+  lockfilesFor,
   msg,
   pass,
   pnpmDocuments,
@@ -20,8 +22,6 @@ const MANAGER_OF = new Map<string, { family: string; manager: string }>(
   Object.entries(DATA.managers).flatMap(([family, ms]) => Object.entries(ms).flatMap(([manager, files]) => files.map((f) => [f, { family, manager }] as const))),
 );
 
-const dirOf = (path: string) => (path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "");
-const baseOf = (path: string) => path.split("/").pop() ?? "";
 
 type PnpmRef = string | { specifier?: string; version?: string };
 interface PnpmImporter { specifiers?: Record<string, string>; dependencies?: Record<string, PnpmRef>; devDependencies?: Record<string, PnpmRef>; optionalDependencies?: Record<string, PnpmRef> }

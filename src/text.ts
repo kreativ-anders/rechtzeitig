@@ -90,10 +90,15 @@ export function siteOf(host: string): string {
   return keep > labels.length ? labels.join(".") : labels.slice(-keep).join(".");
 }
 
-/** true for http:// and https:// URLs. */
 /** true when `host` is `domain` or one of its subdomains. */
 export const hostIn = (host: string, domain: string) => host === domain || host.endsWith(`.${domain}`);
 
+/** Folder of a repository path, "" for a file in the root. */
+export const dirOf = (path: string) => (path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "");
+/** File name of a repository path. */
+export const baseOf = (path: string) => path.slice(path.lastIndexOf("/") + 1);
+
+/** true for http:// and https:// URLs. */
 export const isWebUrl = (url: string | null | undefined): url is string => !!url && /^https?:/i.test(url);
 
 /** First line of an error, preferring the network cause (ECONNREFUSED, CERT_HAS_EXPIRED) over fetch's "fetch failed". */

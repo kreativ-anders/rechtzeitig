@@ -3,6 +3,7 @@
 
 import { parse as parseYaml } from "yaml";
 import { loadYaml } from "../data.ts";
+import { baseOf, dirOf } from "../text.ts";
 import type { Ecosystem, RepoContext } from "../sdk.ts";
 
 const DATA = loadYaml<{ python_lockfiles: string[]; composer_platform: string; npm_non_registry: string }>("data/packages.yml");
@@ -37,8 +38,6 @@ export const DECLARING = ["package.json", "composer.json", "pubspec.yaml", "Carg
 /** PEP 503 normalized name. */
 export const pypiName = (name: string) => name.toLowerCase().replace(/[-_.]+/g, "-");
 
-const dirOf = (path: string) => (path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "");
-const baseOf = (path: string) => path.split("/").pop() ?? "";
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** 1-based line of the first match, or undefined. */
