@@ -1,13 +1,12 @@
-import { FIXTURES, WORKFLOWS, capped, defineRepoCheck, fail, loadYaml, msg, pass, skip, unreadResult, type Finding } from "../../../src/sdk.ts";
+import { FIXTURES, WORKFLOWS, capped, defineRepoCheck, fail, isTest, loadYaml, msg, pass, skip, unreadResult, type Finding } from "../../../src/sdk.ts";
 
 type Where = "instructions" | "code";
-const UNI = loadYaml<{ classes: Record<string, { ranges: string[]; where: Where[] }>; flag_base: string; code_extensions: string[]; test_files: string }>(
+const UNI = loadYaml<{ classes: Record<string, { ranges: string[]; where: Where[] }>; flag_base: string; code_extensions: string[] }>(
   "data/hidden-unicode.yml",
 );
 const AGENT = loadYaml<{ instructions: string[] }>("data/agent-files.yml");
 const INSTRUCTIONS = AGENT.instructions.map((p) => new RegExp(p));
 const CODE = new RegExp(`\\.(${UNI.code_extensions.join("|")})$`, "i");
-const TESTS = new RegExp(UNI.test_files);
 // Generated files: no person reads them as source.
 const GENERATED = /\.min\.(js|css)$|\.map$|(^|\/)(node_modules|vendor|dist)\//;
 
@@ -58,7 +57,7 @@ export default defineRepoCheck({
     const candidates: string[] = [];
     for (const file of repo.files) {
       if (FIXTURES.test(file) || GENERATED.test(file)) continue;
-      const where: Where | undefined = INSTRUCTIONS.some((re) => re.test(file)) ? "instructions" : (CODE.test(file) && !TESTS.test(file)) || WORKFLOWS.test(file) ? "code" : undefined;
+      const where: Where | undefined = INSTRUCTIONS.some((re) => re.test(file)) ? "instructions" : (CODE.test(file) && !isTest(file)) || WORKFLOWS.test(file) ? "code" : undefined;
       if (!where) continue;
       candidates.push(file);
       const text = repo.read(file);

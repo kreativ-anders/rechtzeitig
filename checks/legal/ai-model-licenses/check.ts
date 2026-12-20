@@ -1,15 +1,12 @@
-import { FIXTURES, capped, defineRepoCheck, info, lineAt, loadYaml, msg, skip, warn, type Finding } from "../../../src/sdk.ts";
+import { FIXTURES, capped, defineRepoCheck, info, isLockfile, isTest, lineAt, loadYaml, msg, skip, warn, type Finding } from "../../../src/sdk.ts";
 
 interface Model { license: string; kind: "noncommercial" | "conditions"; terms: string; ids: string[]; files?: string[]; source: string }
-const DATA = loadYaml<{ weight_files: string; skip_files: string; models: Model[] }>("data/ai-models.yml");
+const DATA = loadYaml<{ code_files: string; weight_files: string; skip_files: string; models: Model[] }>("data/ai-models.yml");
+/** Files that name models: code, notebooks and configuration. */
+const CODE = new RegExp(DATA.code_files, "i");
 const WEIGHTS = new RegExp(DATA.weight_files, "i");
 const MODELS = DATA.models.map((m) => ({ ...m, idRes: m.ids.map((p) => new RegExp(p, "i")), fileRes: (m.files ?? []).map((p) => new RegExp(p, "i")) }));
 
-/** Files that name models: code, notebooks and configuration. */
-const CODE = /\.(py|ipynb|js|mjs|cjs|ts|tsx|jsx|go|rs|java|kt|rb|php|json|ya?ml|toml|env\.example|cfg|ini)$|(^|\/)(Modelfile|Dockerfile)$/i;
-const LOCKFILE = /(^|\/)(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|composer\.lock|poetry\.lock|uv\.lock|Cargo\.lock)$/;
-/** Tests name models as data, not as a use: *.test.ts, test_*.py, *_test.go, test/ and tests/ folders. */
-const TESTS = /(^|\/)(tests?|__tests__|spec)\/|(^|\/)test\.[cm]?[jt]sx?$|\.(test|spec)\.[cm]?[jt]sx?$|(^|\/)test_[^/]*\.py$|_test\.(py|go)$/;
 /** "org/name" in a huggingface.co URL (also before /resolve/main/...), or alone, not as part of a path, a package (@org/name) or a pattern (^org/name). */
 const HF_URL = /huggingface\.co\/([A-Za-z0-9][\w.-]{0,95}\/[A-Za-z0-9][\w.-]{0,95})/g;
 const BARE_ID = /(?<![\w./@^-])([A-Za-z0-9][\w.-]{0,95}\/[A-Za-z0-9][\w.-]{0,95})(?![\w/-])/g;
@@ -19,7 +16,7 @@ export default defineRepoCheck({
   run(repo) {
     const findings: Array<Finding & { kind: Model["kind"] }> = [];
     const seen = new Set<string>();
-    for (const file of repo.files.filter((f) => CODE.test(f) && !FIXTURES.test(f) && !TESTS.test(f) && !LOCKFILE.test(f) && !SKIP.test(f))) {
+    for (const file of repo.files.filter((f) => CODE.test(f) && !FIXTURES.test(f) && !isTest(f) && !isLockfile(f) && !SKIP.test(f))) {
       const text = repo.read(file);
       if (!text) continue;
       for (const m of [...text.matchAll(HF_URL), ...text.matchAll(BARE_ID)].sort((a, b) => a.index - b.index)) {
@@ -31,7 +28,7 @@ export default defineRepoCheck({
         findings.push({ file, line: lineAt(text, m.index), key: model.kind, params, kind: model.kind });
       }
     }
-    const weights = repo.files.filter((f) => WEIGHTS.test(f) && !FIXTURES.test(f) && !TESTS.test(f));
+    const weights = repo.files.filter((f) => WEIGHTS.test(f) && !FIXTURES.test(f) && !isTest(f));
     for (const file of weights) {
       const name = file.split("/").pop()!;
       const model = MODELS.find((x) => x.fileRes.some((re) => re.test(name)));

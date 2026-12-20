@@ -34,6 +34,5 @@ flag_base: '1F3F4'
 # Source files checked for the `code` classes, by extension. Workflows count as code too.
 code_extensions: [js, mjs, cjs, jsx, ts, mts, cts, tsx, vue, svelte, astro, py, pyi, rb, go, rs, java, kt, kts, scala, groovy, gradle, c, h, cc, cpp, cxx, hpp, hh, cs, fs, php, swift, m, mm, dart, lua, pl, pm, r, jl, ex, exs, erl, hs, clj, zig, nim, sol, sh, bash, zsh, ps1, sql, tf, hcl]
 
-# Test files are not checked for the `code` classes: tests of sanitizers and parsers contain these characters
-# on purpose (as found in public repositories). Instruction files are always checked.
-test_files: '(^|/)(tests?|__tests__|spec|testdata)/|\.(test|spec)\.[^/]+$|_test\.(go|py|rs)$|(^|/)test_[^/]+\.py$'
+# Test files (`tests` in data/code-paths.yml) are not checked for the `code` classes: tests of sanitizers and
+# parsers contain these characters on purpose (as found in public repositories). Instruction files are always checked.
