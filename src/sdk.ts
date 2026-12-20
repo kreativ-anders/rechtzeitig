@@ -11,9 +11,8 @@ export { DECLARING, declaredDependencies, lockfilesFor, ownName, pipGitRef, pypi
 export { satisfies } from "./repo/semver.ts";
 export { loadSuppressions, SUPPRESSIONS_FILE } from "./suppress.ts";
 export {
-  LICENSE_FILE, choices, classify, compareVersions, dependencyLicenses, detectLicenseText, hasCommonsClause, inFamily, licenseIds,
-  licenseChanges, normalizeLicenseText, offending, parseSpdx, readLicense, spdxStatus, unavoidable,
-  type Category, type Classified, type DependencyLicenses, type LicenseInfo, type LicenseTerm,
+  LICENSE_FILE, choices, compareVersions, dependencyLicenses, detectLicenseText, hasCommonsClause, inFamily, licenseIds,
+  licenseChanges, normalizeLicenseText, offending, readLicense, spdxStatus, unavoidable, type Classified,
 } from "./repo/licenses.ts";
 import { dependencyLicenses, type LicenseInfo } from "./repo/licenses.ts";
 
@@ -212,7 +211,7 @@ export const LEGAL_PAGES = [
   { concept: "privacy", check: "legal/privacy-policy" },
 ] as const;
 /** Pages a shop links besides those, read only by checks that need `sales: true`. */
-export const SALES_PAGES = [
+const SALES_PAGES = [
   { concept: "terms", check: "legal/terms-link" },
   { concept: "withdrawal_info", check: "legal/withdrawal-instruction" },
   { concept: "accessibility", check: "legal/accessibility-statement" },
@@ -1207,8 +1206,8 @@ export function unreadResult(repo: RepoContext, files: string[]): Result | undef
   return info(msg("unread_gap", { count: unread.length }), capped(unread.map((file) => ({ file, key: "unread_file" }))));
 }
 
-export { codeFiles, findInCode, isClientFile, isTest, languageOf, toFindings } from "./repo/code.ts";
-export type { CodeFile, CodeFind, CodePattern, Language, PatternSet } from "./repo/code.ts";
+export { codeFiles, findInCode, isClientFile, isTest, toFindings } from "./repo/code.ts";
+export type { CodePattern, Language, PatternSet } from "./repo/code.ts";
 import { toFindings as codeFindings, type CodeFile, type CodeFind } from "./repo/code.ts";
 
 /**

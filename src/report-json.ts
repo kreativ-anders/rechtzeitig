@@ -61,8 +61,8 @@ export interface ReportJson {
   /** Version of rechtzeitig that wrote the report. */
   version: string;
   startedAt: string;
-  /** `languages`: the scan language (lang/*.yml pack, one element). `languages_from` is always "page" now; v0.10.0 and earlier also wrote "input" and "default". */
-  target: { url?: string; repository?: string; languages?: string[]; languages_from?: "input" | "page" | "default" };
+  /** `languages`: the scan language (lang/*.yml pack, one element). `languages_from`: always "page", the page's language picked the pack. */
+  target: { url?: string; repository?: string; languages?: string[]; languages_from?: "page" };
   /** What the repository scan could not see or read: submodules, LFS pointers, unread files, lockfiles, private sources. */
   coverage?: RepoCoverage;
   results: Result[];
@@ -146,7 +146,7 @@ export function reportSchema(): Record<string, unknown> {
         url: { type: "string" },
         repository: { type: "string" },
         languages: strings,
-        languages_from: { enum: ["input", "page", "default"] },
+        languages_from: { enum: ["page"] },
       }),
       coverage: { type: "object", description: "What the repository scan could not see or read" },
       results: { type: "array", items: { $ref: "#/$defs/result" } },

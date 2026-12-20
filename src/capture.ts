@@ -5,7 +5,7 @@ import { loadYaml } from "./data.ts";
 import { timeoutAfter } from "./deadline.ts";
 import { availableLanguages, loadLanguages } from "./lang.ts";
 import { errorMessage, isWebUrl, normalize } from "./text.ts";
-import { cookieKey, type Area, type Checkbox, type Form, type Image, type Link, type Request, type ServedCode, type Snapshot, type Style, type AxeViolation, type OfferText, type Subresource, type Timer, type Video } from "./sdk.ts";
+import { cookieKey, type Area, type Checkbox, type Form, type Image, type Link, type Request, type ServedCode, type Snapshot, type Style, type OfferText, type Subresource, type Timer, type Video } from "./sdk.ts";
 
 interface RawLink {
   href: string | null;

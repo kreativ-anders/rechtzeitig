@@ -25,10 +25,6 @@ function load() {
   return pack;
 }
 
-/** Every message key, as "<group>.<key>". */
-export const messageKeys = (): string[] =>
-  Object.entries(load().messages).flatMap(([group, keys]) => Object.keys(keys).map((k) => `${group}.${k}`));
-
 /** A message in English. `scope` is the check id; keys not found there come from `common`. */
 export function render(m: Msg | string, scope: string): string {
   if (typeof m === "string") return m; // engine errors (src/runner.ts) are plain text
