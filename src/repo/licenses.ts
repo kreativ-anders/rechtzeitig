@@ -210,6 +210,9 @@ export function readLicense(value: string | undefined): LicenseInfo {
   return { raw, status: "ok", alternatives, chosen };
 }
 
+/** true for a license that asks to offer the source to users over a network (AGPL and others in data/licenses.yml). */
+export const networkCopyleft = (t: Classified) => t.category === "network_copyleft";
+
 /** true when no alternative avoids a license for which `test` is true: `MIT OR GPL-3.0-only` avoids GPL, `MIT AND GPL-3.0-only` does not. */
 export const unavoidable = (info: LicenseInfo, test: (t: Classified) => boolean): boolean =>
   info.status === "ok" && info.alternatives.every((alt) => alt.some(test));

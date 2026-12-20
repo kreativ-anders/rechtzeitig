@@ -1,6 +1,5 @@
-import { CODE_FILES, capped, defineCrossCheck, grepFiles, info, loaded, loadYaml, msg, needLegalPage, pass, skip, warn, webHost, type Finding } from "../../../src/sdk.ts";
+import { CODE_FILES, EEA, capped, defineCrossCheck, escapeRegExp, grepFiles, info, loaded, msg, needLegalPage, pass, skip, warn, webHost, type Finding } from "../../../src/sdk.ts";
 
-const EEA = new Set(loadYaml<{ eea: string[] }>("data/countries.yml").eea);
 
 interface Receiver {
   name: string;
@@ -28,7 +27,7 @@ export default defineCrossCheck({
         const vendor = ctx.vendor(host);
         const name = vendor?.name ?? host;
         if (receivers.has(name)) continue;
-        const named = grepFiles(repo, CODE_FILES, [new RegExp(host.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i")]).matches[0];
+        const named = grepFiles(repo, CODE_FILES, [new RegExp(escapeRegExp(host), "i")]).matches[0];
         if (!vendor?.forms && !named) continue; // a receiver only the website shows is for a website check
         const where: Finding = named
           ? { file: named.file, line: named.line, key: "form_to", params: { name, page: ctx.short(p.url) } }

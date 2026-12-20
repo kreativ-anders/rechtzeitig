@@ -1,8 +1,7 @@
-import { FIXTURES, defineRepoCheck, info, isSoftwareProject, msg, parseSecurityTxt, pass, skip, warn } from "../../../src/sdk.ts";
+import { FIXTURES, SECURITY_TXT, defineRepoCheck, info, isSoftwareProject, msg, parseSecurityTxt, pass, skip, warn } from "../../../src/sdk.ts";
 
 /** Where GitHub shows a security policy. */
 const POLICY = /^(\.github\/|docs\/)?SECURITY\.md$/i;
-const SECURITY_TXT = /(^|\/)\.well-known\/security\.txt$/;
 
 export default defineRepoCheck({
   run(repo) {

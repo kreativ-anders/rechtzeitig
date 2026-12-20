@@ -1,6 +1,6 @@
 import { legalLinkPatterns, matchLinks, patternsFor, type Language } from "./lang.ts";
 import type { Registry } from "./registry.ts";
-import { isWebUrl, normalize, siteOf, withoutHash } from "./text.ts";
+import { escapeRegExp, isWebUrl, normalize, siteOf, withoutHash } from "./text.ts";
 import type { CrawlData } from "./crawl.ts";
 import { LEGAL_CONCEPTS, loaded, pageLinks, unique, type Page, type ScanContext, type Snapshot } from "./sdk.ts";
 
@@ -54,7 +54,7 @@ export function createContext(data: CrawlData, lang: Language, registry: Registr
     },
     // Whole words only: "meta" is not in "metadaten".
     mentions: (text, phrase) => {
-      const p = normalize(phrase).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const p = escapeRegExp(normalize(phrase));
       return !!p && new RegExp(`(^|[^a-z0-9])${p}($|[^a-z0-9])`).test(normalize(text));
     },
     legalPage: (concept) => {

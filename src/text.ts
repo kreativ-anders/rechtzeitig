@@ -90,6 +90,9 @@ export function siteOf(host: string): string {
   return keep > labels.length ? labels.join(".") : labels.slice(-keep).join(".");
 }
 
+/** `s` with every character that has a meaning in a regular expression escaped, to match it literally. */
+export const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 /** true when `host` is `domain` or one of its subdomains. */
 export const hostIn = (host: string, domain: string) => host === domain || host.endsWith(`.${domain}`);
 

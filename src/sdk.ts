@@ -1,10 +1,10 @@
 // Everything a check needs. Checks import from this file and nothing else.
 
-import { baseOf, hostIn, siteOf } from "./text.ts";
+import { baseOf, escapeRegExp, hostIn, siteOf } from "./text.ts";
 
 export { loadYaml, threshold } from "./data.ts";
 import { loadYaml, threshold } from "./data.ts";
-export { baseOf, dirOf, isWebUrl, webHost } from "./text.ts";
+export { baseOf, dirOf, escapeRegExp, isWebUrl, webHost } from "./text.ts";
 export { LOCKFILE_OF, MANIFESTS, isLockfile, pnpmDocuments } from "./repo/lockfiles.ts";
 import { MANIFESTS } from "./repo/lockfiles.ts";
 export { DECLARING, declaredDependencies, lockfilesFor, ownName, pipGitRef, pypiName, type Declared } from "./repo/manifests.ts";
@@ -13,7 +13,7 @@ export { SOURCES, configsFor, hostOf, isCommentLine, repoOf } from "./repo/sourc
 export { loadSuppressions, SUPPRESSIONS_FILE } from "./suppress.ts";
 export {
   LICENSE_FILE, choices, compareVersions, dependencyLicenses, detectLicenseText, hasCommonsClause, inFamily, isSpdxException, licenseIds,
-  licenseChanges, normalizeLicenseText, offending, readLicense, spdxStatus, unavoidable, type Classified,
+  licenseChanges, normalizeLicenseText, networkCopyleft, offending, readLicense, spdxStatus, unavoidable, type Classified,
 } from "./repo/licenses.ts";
 import { dependencyLicenses, type LicenseInfo } from "./repo/licenses.ts";
 
@@ -99,6 +99,16 @@ export const isSoftwareProject = (repo: RepoContext) =>
 
 /** GitHub Actions workflow files, for `repo.find(WORKFLOWS)`. */
 export const WORKFLOWS = /^\.github\/workflows\/.*\.ya?ml$/;
+
+/** security.txt files in the repository, for `repo.find(SECURITY_TXT)`. */
+export const SECURITY_TXT = /(^|\/)\.well-known\/security\.txt$/;
+
+/** Trigger names of a workflow's `on:`, which may be a string, a list or a map. */
+export const workflowTriggers = (on: unknown): string[] =>
+  typeof on === "string" ? [on] : Array.isArray(on) ? on.map(String) : on && typeof on === "object" ? Object.keys(on) : [];
+
+/** A `${{ }}` expression that reads input an outsider controls (`untrusted` in data/workflow-risks.yml); group 1 names it. */
+export const UNTRUSTED_EXPRESSION = new RegExp(`\\$\\{\\{[^}]*\\b(${loadYaml<{ untrusted: string[] }>("data/workflow-risks.yml").untrusted.join("|")})`);
 
 /** Fewer visible characters than this count as an empty page. */
 export const MIN_TEXT = 100;
@@ -339,6 +349,9 @@ export interface Service {
   pages: Set<string>;
 }
 
+/** Country codes of the European Economic Area (`eea` in data/countries.yml). */
+export const EEA = new Set(loadYaml<{ eea: string[] }>("data/countries.yml").eea);
+
 /** Third-party services contacted by the site's own pages, keyed by vendor name, else by the host's site. */
 export function thirdPartyServices(ctx: ScanContext): Map<string, Service> {
   const services = new Map<string, Service>();
@@ -504,6 +517,9 @@ const luminance = (rgb: number[]) => {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
 const over = (top: Rgba, under: number[]) => top.slice(0, 3).map((v, i) => v * top[3] + under[i] * (1 - top[3]));
+
+/** A number rounded to one decimal, for sizes and ratios in messages. */
+export const oneDecimal = (n: number) => Math.round(n * 10) / 10;
 
 /** WCAG contrast ratio of text against its background, both laid over white; undefined when a color cannot be read. */
 export function contrast(style: Pick<Style, "color" | "background">): number | undefined {
@@ -1050,7 +1066,7 @@ export function grepFiles(repo: RepoContext, files: { test(path: string): boolea
 }
 
 /** A path regex for files with one of these extensions. */
-export const extensions = (list: string[]) => new RegExp(`\\.(${list.map((e) => e.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})$`, "i");
+export const extensions = (list: string[]) => new RegExp(`\\.(${list.map(escapeRegExp).join("|")})$`, "i");
 
 // ---------- Consent tools (data/consent-tools.yml)
 

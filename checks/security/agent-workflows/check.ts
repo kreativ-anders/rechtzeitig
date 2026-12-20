@@ -1,7 +1,6 @@
-import { WORKFLOWS, capped, defineRepoCheck, fail, loadYaml, msg, pass, skip, unreadResult, warn, type Finding } from "../../../src/sdk.ts";
+import { UNTRUSTED_EXPRESSION, WORKFLOWS, capped, defineRepoCheck, fail, loadYaml, msg, pass, skip, unreadResult, warn, workflowTriggers, type Finding } from "../../../src/sdk.ts";
 
 const DATA = loadYaml<{
-  untrusted: string[];
   ai_agent_actions: string[];
   ai_agent_commands: string;
   outsider_triggers: string[];
@@ -9,7 +8,6 @@ const DATA = loadYaml<{
   code_write_scopes: string[];
   member_gate: string;
 }>("data/workflow-risks.yml");
-const UNTRUSTED = new RegExp(`\\$\\{\\{[^}]*\\b(${DATA.untrusted.join("|")})`);
 const AGENT_ACTIONS = new Set(DATA.ai_agent_actions.map((a) => a.toLowerCase()));
 const AGENT_COMMAND = new RegExp(DATA.ai_agent_commands);
 const MEMBER_GATE = new RegExp(DATA.member_gate);
@@ -17,9 +15,6 @@ const MEMBER_GATE = new RegExp(DATA.member_gate);
 interface Step { uses?: unknown; run?: unknown; with?: Record<string, unknown>; env?: Record<string, unknown>; if?: unknown }
 interface Job { permissions?: unknown; steps?: Step[]; if?: unknown; env?: Record<string, unknown> }
 interface Workflow { on?: unknown; permissions?: unknown; jobs?: Record<string, Job> }
-
-const triggers = (on: unknown): string[] =>
-  typeof on === "string" ? [on] : Array.isArray(on) ? on.map(String) : on && typeof on === "object" ? Object.keys(on) : [];
 
 /**
  * Whether the first permissions value that is set grants write on one of `scopes` (undefined: any scope).
@@ -47,7 +42,7 @@ export default defineRepoCheck({
     for (const file of workflows) {
       const doc = repo.yaml<Workflow>(file);
       const lines = (repo.read(file) ?? "").split("\n");
-      const trigger = triggers(doc?.on).find((t) => DATA.outsider_triggers.includes(t));
+      const trigger = workflowTriggers(doc?.on).find((t) => DATA.outsider_triggers.includes(t));
       for (const job of Object.values(doc?.jobs ?? {})) {
         for (const step of job?.steps ?? []) {
           if (!step || typeof step !== "object" || !isAgent(step)) continue;
@@ -68,7 +63,7 @@ export default defineRepoCheck({
 
           // Outsider text in the prompt, an env value or the command line of the agent.
           for (const value of Object.values(inputs)) {
-            const expr = typeof value === "string" ? UNTRUSTED.exec(value) : null;
+            const expr = typeof value === "string" ? UNTRUSTED_EXPRESSION.exec(value) : null;
             if (!expr) continue;
             const finding = { file, line: lineOf(expr[1]), key: privileged ? "injection" : "injection_readonly", params: { agent: name, expr: expr[1], trigger } };
             (privileged ? failed : warned).push(finding);

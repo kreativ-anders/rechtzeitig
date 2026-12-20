@@ -9,6 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { serve } from "../test/helpers.ts";
+import { escapeRegExp } from "./text.ts";
 
 const NO_FETCH = "data:text/javascript,globalThis.fetch=()=>{throw new Error('network used')}";
 
@@ -101,7 +102,7 @@ test("the report JSON is written for every visibility and named in the output re
     const secret = r.json.results.find((x: { check: string }) => x.check === "security/secrets");
     assert.equal(secret.locations[0].file, "config.js");
     assert.match(secret.locations[0].fingerprint, /^[0-9a-f]{64}:1$/);
-    assert.match(r.output, new RegExp(`^report=${r.reportPath.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "m"));
+    assert.match(r.output, new RegExp(`^report=${escapeRegExp(r.reportPath)}$`, "m"));
   }
 });
 

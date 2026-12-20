@@ -3,7 +3,7 @@
 
 import { parse as parseYaml } from "yaml";
 import { loadYaml } from "../data.ts";
-import { baseOf, dirOf } from "../text.ts";
+import { baseOf, dirOf, escapeRegExp } from "../text.ts";
 import { LOCKS } from "./lockfiles.ts";
 import type { Ecosystem, RepoContext } from "../sdk.ts";
 
@@ -39,7 +39,6 @@ export const DECLARING = ["package.json", "composer.json", "pubspec.yaml", "Carg
 /** PEP 503 normalized name. */
 export const pypiName = (name: string) => name.toLowerCase().replace(/[-_.]+/g, "-");
 
-const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** 1-based line of the first match, or undefined. */
 function lineOf(text: string, re: RegExp): number | undefined {
@@ -82,7 +81,7 @@ function npmDeclared(manifest: string, text: string): Declared[] {
         ? "git"
         : /^(workspace:|file:|link:|portal:|\.|\/|~\/)/.test(spec) ? "local" : NPM_NON_REGISTRY.test(spec) && !spec.startsWith("catalog:") ? "other" : "registry";
       const ref = kind === "git" ? { ref: spec.includes("#") ? spec.slice(spec.indexOf("#") + 1) : "" } : {};
-      out.push({ manifest, line: lineOf(text, new RegExp(`"${escape(name)}"\\s*:`)), ecosystem: "npm", name, spec, dev, kind, ...ref });
+      out.push({ manifest, line: lineOf(text, new RegExp(`"${escapeRegExp(name)}"\\s*:`)), ecosystem: "npm", name, spec, dev, kind, ...ref });
     }
   }
   return out;
@@ -96,7 +95,7 @@ function composerDeclared(manifest: string, text: string): Declared[] {
     if (!deps || typeof deps !== "object") continue;
     for (const [name, raw] of Object.entries(deps as Record<string, unknown>)) {
       if (COMPOSER_PLATFORM.test(name) || !name.includes("/")) continue;
-      out.push({ manifest, line: lineOf(text, new RegExp(`"${escape(name)}"\\s*:`)), ecosystem: "composer", name: name.toLowerCase(), spec: String(raw), dev, kind: "registry" });
+      out.push({ manifest, line: lineOf(text, new RegExp(`"${escapeRegExp(name)}"\\s*:`)), ecosystem: "composer", name: name.toLowerCase(), spec: String(raw), dev, kind: "registry" });
     }
   }
   return out;
@@ -115,7 +114,7 @@ function pubDeclared(manifest: string, text: string): Declared[] {
       const spec = typeof raw === "string" ? raw : typeof o?.version === "string" ? o.version : "";
       const git = o?.git && typeof o.git === "object" ? (o.git as Record<string, unknown>) : undefined;
       const ref = kind === "git" ? { ref: typeof git?.ref === "string" ? git.ref : "" } : {};
-      out.push({ manifest, line: lineOf(text, new RegExp(`^\\s+${escape(name)}\\s*:`)), ecosystem: "pub", name, spec, dev, kind, ...ref });
+      out.push({ manifest, line: lineOf(text, new RegExp(`^\\s+${escapeRegExp(name)}\\s*:`)), ecosystem: "pub", name, spec, dev, kind, ...ref });
     }
   }
   return out;

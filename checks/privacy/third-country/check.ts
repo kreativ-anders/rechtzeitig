@@ -1,6 +1,4 @@
-import { defineCheck, info, jsIncomplete, loadYaml, msg, needLegalPage, pass, siteHosting, thirdPartyServices, warn, type Finding } from "../../../src/sdk.ts";
-
-const EEA = new Set(loadYaml<{ eea: string[] }>("data/countries.yml").eea);
+import { EEA, defineCheck, info, jsIncomplete, msg, needLegalPage, pass, siteHosting, thirdPartyServices, warn, type Finding } from "../../../src/sdk.ts";
 
 // The company's country decides, not where its nearest edge server stands: data/hosting.yml and
 // data/third-parties.yml first, the IP country (IPinfo, only with ipinfo-token) for what they do not know.

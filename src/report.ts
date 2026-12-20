@@ -6,6 +6,7 @@ import { threshold } from "./data.ts";
 import type { Params, RepoContext, RepoCoverage, ScanContext } from "./sdk.ts";
 import { oneLine } from "./text.ts";
 import { render, renderFinding } from "./messages.ts";
+import { HOMEPAGE } from "./wiki.ts";
 
 const ICONS: Record<OutcomeStatus, string> = {
   fail: "❌",
@@ -26,7 +27,6 @@ export const say = (o: Outcome) => render(o.message, o.id);
 /** The outcome's details, one line each. */
 export const where = (o: Outcome) => o.details.map((d) => renderFinding(d, o.id));
 
-const HOMEPAGE = "https://github.com/kreativ-anders/rechtzeitig";
 const MAKER = "https://kreativ-anders.de";
 
 // Report wording comes from lang/en.yml `messages.report`; rule titles, legal bases and fix hints from each rule.yml.
