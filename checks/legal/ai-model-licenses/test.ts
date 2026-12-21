@@ -45,3 +45,13 @@ test("lists weight files, with the license when the name tells it", async () => 
   assert.match(result.details.join("\n"), /models\/Llama-3\.2-3B-Instruct-Q4_K_M\.gguf: Llama-3\.2-3B-Instruct-Q4_K_M\.gguf: Llama Community License/);
   assert.match(result.details.join("\n"), /models\/classifier\.onnx: Model weights of unknown origin/);
 });
+
+test("leaves out every lockfile of data/packages.yml and test files of data/code-paths.yml", async () => {
+  const id = "facebook/nllb-200-distilled-600M";
+  const files = {
+    "npm-shrinkwrap.json": JSON.stringify({ lockfileVersion: 3, packages: { "": { name: "app" }, "node_modules/x": { version: "1.0.0", resolved: `https://huggingface.co/${id}` } } }),
+    "cypress/e2e/translate.cy.ts": `cy.intercept("${id}");\n`,
+    "conftest.py": `MODEL = "${id}"\n`,
+  };
+  assert.equal((await runRepoCheck(here, files)).status, "skip");
+});

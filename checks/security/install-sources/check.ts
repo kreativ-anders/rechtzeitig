@@ -1,16 +1,21 @@
 import {
   DECLARING,
   FIXTURES,
+  SOURCES,
+  baseOf,
   capped,
+  configsFor,
   declaredDependencies,
   defineRepoCheck,
   fail,
+  hostOf,
   info,
+  isCommentLine,
   lineAt,
-  loadYaml,
   msg,
   pass,
   pipGitRef,
+  repoOf,
   skip,
   unreadFiles,
   warn,
@@ -18,36 +23,10 @@ import {
   type Finding,
 } from "../../../src/sdk.ts";
 
-interface Rule { key: string; pattern: string }
-const DATA = loadYaml<{
-  integrity_in: string[];
-  git: string;
-  commit: string;
-  commit_in_url: string;
-  http: string;
-  pip_git: string;
-  configs: Array<{ files: string; pip_git?: boolean; rules: Rule[] }>;
-}>("data/install-sources.yml");
-const GIT = new RegExp(DATA.git);
-const COMMIT = new RegExp(DATA.commit);
-const COMMIT_IN_URL = new RegExp(DATA.commit_in_url);
-const HTTP = new RegExp(DATA.http, "i");
-const PIP_GIT = new RegExp(DATA.pip_git);
-const CONFIGS = DATA.configs.map((c) => ({ files: new RegExp(c.files), pip: !!c.pip_git, rules: c.rules.map((r) => ({ ...r, re: new RegExp(r.pattern) })) }));
+const { integrityIn, git: GIT, commit: COMMIT, commitInUrl: COMMIT_IN_URL, http: HTTP, pipGit: PIP_GIT, configs: CONFIGS } = SOURCES;
 // Every config finding turns a TLS or HTTP protection off.
-const FAILING = new Set(DATA.configs.flatMap((c) => c.rules.map((r) => r.key)).concat("http"));
+const FAILING = new Set(CONFIGS.flatMap((c) => c.rules.map((r) => r.key)).concat("http", "http_registry"));
 
-const baseOf = (path: string) => path.split("/").pop() ?? "";
-/** Host of a URL, never user, password, path or query: a token in the URL stays out of the report. */
-function hostOf(url: string): string {
-  try {
-    return new URL(url.replace(/^[a-z]+\+/i, "")).hostname || url.replace(/^[a-z+]+:\/\/(?:[^@/]*@)?/i, "").split(/[/:?#]/)[0];
-  } catch {
-    return url.replace(/^[a-z+]+:\/\/(?:[^@/]*@)?/i, "").split(/[/:?#]/)[0];
-  }
-}
-/** A git repository as host and path, without credentials, ref or fragment: "github.com/org/repo". */
-const repoOf = (url: string) => url.replace(/^[a-z+]+:\/\/(?:[^@/]*@)?/i, "").replace(/#.*$/, "").replace(/@[^/]*$/, "").replace(/\.git$/, "");
 /** A git ref that names a full commit; npm's "commit::path:sub" counts when one part is a commit. */
 const pinned = (ref: string) => ref.split("::").some((part) => COMMIT.test(part));
 
@@ -66,7 +45,7 @@ export default defineRepoCheck({
         const i = text.indexOf(needle);
         return i >= 0 ? lineAt(text, i) : undefined;
       };
-      const hashed = DATA.integrity_in.includes(baseOf(lock));
+      const hashed = integrityIn.includes(baseOf(lock));
       for (const c of components) {
         const url = c.resolved!;
         const params = { name: c.name, version: c.version };
@@ -74,7 +53,7 @@ export default defineRepoCheck({
         const line = at(url.startsWith("npm:") ? `${c.name}@${url}` : url);
         // Over http:// with a hash the package manager still verifies the content.
         if (HTTP.test(url)) {
-          if (!c.integrity) findings.push({ file: lock, line, key: "http", params: { ...params, host: hostOf(url) } });
+          if (!c.integrity) findings.push({ file: lock, line, key: "http", params: { ...params, host: hostOf(url) ?? "" } });
         } else if (GIT.test(url)) {
           if (!COMMIT_IN_URL.test(url)) findings.push({ file: lock, line, key: "git_lockfile", params });
         } else if (hashed && !c.integrity && (/^https:\/\//i.test(url) || url.startsWith("npm:"))) {
@@ -95,15 +74,19 @@ export default defineRepoCheck({
     // Package manager configs and requirements files, line by line.
     const configs = repo.files.filter((f) => own(f) && CONFIGS.some((c) => c.files.test(f)));
     for (const file of configs) {
-      const matching = CONFIGS.filter((c) => c.files.test(file));
+      const matching = configsFor(file);
       const rules = matching.flatMap((c) => c.rules);
       const requirements = matching.some((c) => c.pip);
       (repo.read(file) ?? "").split("\n").forEach((line, i) => {
-        if (/^\s*[#;]/.test(line)) return;
-        for (const rule of rules) {
-          const m = rule.re.exec(line);
-          if (!m) continue;
-          findings.push({ file, line: i + 1, key: rule.key, params: m[1] ? { host: hostOf(m[1]) } : {} });
+        if (isCommentLine(line)) return;
+        const rule = rules.find((r) => r.re.test(line));
+        if (rule) {
+          findings.push({ file, line: i + 1, key: rule.key, params: {} });
+          return;
+        }
+        const registry = matching.map((c) => c.registry?.exec(line)?.[1]).find(Boolean);
+        if (registry && HTTP.test(registry)) {
+          findings.push({ file, line: i + 1, key: "http_registry", params: { host: hostOf(registry) ?? "" } });
           return;
         }
         const git = requirements && PIP_GIT.exec(line)?.[1];

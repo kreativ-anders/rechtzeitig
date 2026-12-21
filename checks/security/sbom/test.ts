@@ -57,3 +57,11 @@ test("accepts a lockfile in the direct parent folder of a nested manifest", asyn
   const result = await runRepoCheck(here, { "apps/web/package.json": "{}", "apps/package-lock.json": lock });
   assert.equal(result.status, "pass");
 });
+
+test("npm-shrinkwrap.json and requirements.txt lock their manifests, a Pipfile needs Pipfile.lock", async () => {
+  const locked = { "package.json": "{}", "npm-shrinkwrap.json": lock, "py/pyproject.toml": "[project]\nname = \"a\"\n", "py/requirements.txt": "flask==3.0.0\n" };
+  assert.equal((await runRepoCheck(here, locked)).status, "pass");
+  const result = await runRepoCheck(here, { ...locked, "api/Pipfile": "[packages]\n" });
+  assert.equal(result.status, "warn");
+  assert.equal(result.details?.[0], "api/Pipfile");
+});

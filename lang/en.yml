@@ -1266,6 +1266,7 @@ messages:
     none: "The project has no license: all rights reserved, nobody else may use the code. Matters once others should use the code."
     not_spdx: "{license} is not an SPDX expression, so tools and users cannot read it."
     unknown_id: "{id} is not an SPDX license id."
+    unknown_exception: "{exception} after WITH is not an SPDX license exception."
     deprecated: "{id} is a deprecated SPDX id. Write -only or -or-later, for example {id}-only."
     manifests_differ: "The manifests name different licenses: {a}, {b}."
     file_differs: "The license text is {detected}, the manifests say {declared}."

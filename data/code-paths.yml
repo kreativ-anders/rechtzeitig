@@ -49,11 +49,12 @@ skip:
   - '(^|/)(fixtures?|__fixtures__|testdata|__snapshots__|__mocks__)/'
   - '\.(stories|story)\.\w+$'
 
-# Test files. Code checks skip them; quality/hollow-tests reads only them.
+# Test files and test data. Code checks skip them; quality/hollow-tests reads only them; legal/ai-model-licenses
+# and security/agent-config-hidden-unicode leave them out.
 tests:
-  - '(^|/)(__tests__|tests?|specs?|e2e|cypress|playwright)/'
+  - '(^|/)(__tests__|tests?|specs?|e2e|cypress|playwright|testdata)/'
   - '(^|/)(test|spec)\.\w+$|\.(test|spec|e2e|cy)\.\w+$'
-  - '(^|/)test_[^/]+\.py$|_test\.(py|go)$|(^|/)conftest\.py$'
+  - '(^|/)test_[^/]+\.py$|_test\.(py|go|rs)$|(^|/)conftest\.py$'
   - '_spec\.rb$|_test\.rb$'
   - 'Test\.php$'
 

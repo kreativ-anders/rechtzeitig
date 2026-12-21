@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { loadYaml } from "../data.ts";
 import {
   choices, classify, compareVersions, dependencyLicenses, detectLicenseText, licenseChanges, normalizeLicenseText, parseSpdx, readLicense,
-  spdxStatus, unavoidable,
+  isSpdxException, spdxStatus, unavoidable,
 } from "./licenses.ts";
 import { npmLock, repoFromFiles } from "../../test/helpers.ts";
 
@@ -132,4 +132,11 @@ test("dependencies: license data only from lockfiles that carry it, dev dependen
   assert.deepEqual(deps.checked.map((d) => `${d.component.name}:${d.license.status}`).sort(), ["a:ok", "b:missing"]);
   assert.deepEqual(deps.unchecked.map((c) => c.name).sort(), ["left-pad", "serde"]);
   assert.deepEqual(deps.uncheckedEcosystems, ["cargo", "npm"]);
+});
+
+test("isSpdxException accepts listed exceptions and custom AdditionRef- ids", () => {
+  assert.equal(isSpdxException("Classpath-exception-2.0"), true);
+  assert.equal(isSpdxException("AdditionRef-my-exception"), true);
+  assert.equal(isSpdxException("DocumentRef-spdx-tool-1.2:AdditionRef-x"), true);
+  assert.equal(isSpdxException("Bogus-exception"), false);
 });

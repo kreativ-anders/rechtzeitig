@@ -34,6 +34,10 @@ test("warns when manifest and license file disagree", async () => {
 test("warns for ids that are not SPDX, notes deprecated ones", async () => {
   assert.match((await runRepoCheck(here, { "package.json": pkg("Apache 2.0") })).details[0], /Apache 2\.0 is not an SPDX expression/);
   assert.match((await runRepoCheck(here, { "package.json": pkg("BSD") })).details[0], /BSD is not an SPDX license id/);
+  const bogus = await runRepoCheck(here, { "package.json": pkg("MIT WITH Bogus-exception") });
+  assert.equal(bogus.status, "warn");
+  assert.deepEqual(bogus.details, ["package.json: Bogus-exception after WITH is not an SPDX license exception."]);
+  assert.equal((await runRepoCheck(here, { "package.json": pkg("GPL-2.0-only WITH Classpath-exception-2.0") })).status, "pass");
   const old = await runRepoCheck(here, { "package.json": pkg("GPL-3.0"), LICENSE: "GNU GENERAL PUBLIC LICENSE\nVersion 3, 29 June 2007" });
   assert.equal(old.status, "info");
   assert.match(old.details[0], /GPL-3\.0 is a deprecated SPDX id/);

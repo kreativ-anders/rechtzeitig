@@ -1,4 +1,5 @@
-# Package names and package managers for security/hallucinated-packages and security/lockfile-drift.
+# Package names, package managers and lockfiles for security/hallucinated-packages, security/lockfile-drift,
+# security/sbom and legal/ai-model-licenses.
 # Changing a list changes results: mention it in the commit message.
 
 # Widely used packages per ecosystem, picked by hand from the most depended-on and most downloaded
@@ -354,23 +355,44 @@ known:
   composer: []
   pub: []
 
-# Lockfiles of each package manager, per ecosystem family. Two managers' lockfiles in one folder
-# mean the installs differ depending on who runs which tool.
-managers:
+# Which file locks which manifest: the one list for every check (src/repo/lockfiles.ts). Ecosystem → manifest →
+# package manager → its lockfiles. A lockfile locks the manifest in its own folder, or in a parent folder for
+# workspaces. Two managers' lockfiles of one ecosystem in one folder mean the installs differ depending on who
+# runs which tool. Only lockfiles with a parser (src/repo/lockfiles.ts) are compared with their manifest;
+# the others (bun, pdm, Pipenv, see `unsupported` in data/ecosystems.yml) still count as a lock that exists.
+lockfiles:
   npm:
-    npm: [package-lock.json, npm-shrinkwrap.json]
-    pnpm: [pnpm-lock.yaml]
-    yarn: [yarn.lock]
-    bun: [bun.lock, bun.lockb]
+    package.json:
+      npm: [package-lock.json, npm-shrinkwrap.json]
+      pnpm: [pnpm-lock.yaml]
+      yarn: [yarn.lock]
+      bun: [bun.lock, bun.lockb]
+  composer:
+    composer.json:
+      composer: [composer.lock]
+  pub:
+    pubspec.yaml:
+      pub: [pubspec.lock]
+  cargo:
+    Cargo.toml:
+      cargo: [Cargo.lock]
   pypi:
-    uv: [uv.lock]
-    poetry: [poetry.lock]
-    pdm: [pdm.lock]
-    pipenv: [Pipfile.lock]
+    pyproject.toml:
+      uv: [uv.lock]
+      poetry: [poetry.lock]
+      pdm: [pdm.lock]
+    Pipfile:
+      pipenv: [Pipfile.lock]
+  # go.mod pins exact versions itself.
+  go:
+    go.mod:
+      go: [go.mod]
 
-# Python lockfiles that lock pyproject.toml. requirements*.txt often lists only part of the dependencies,
-# so it does not count here.
-python_lockfiles: [uv.lock, poetry.lock]
+# Pinned lists that hold a manifest's packages but often only part of them, so they are no lockfile above:
+# security/sbom counts them as a lock (their packages are in the SBOM), the checks that compare declared
+# with locked packages do not.
+partial_locks:
+  pyproject.toml: [requirements.txt]
 
 # Composer requirements that are platform packages, not packages from a registry.
 composer_platform: '^(php(-64bit|-ipv6|-zts|-debug)?|hhvm|composer|composer-plugin-api|composer-runtime-api|ext-.+|lib-.+)$'

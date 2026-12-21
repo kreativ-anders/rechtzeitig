@@ -3,7 +3,7 @@ id: SEC-DEPS-002
 severity: low
 title: "Dependencies are locked"
 legal_basis: "CRA Annex I Part II(1) (from 11 Dec 2027)"
-how: "Reads all lockfiles (`src/repo/lockfiles.ts`, up to the `repo` limit in `data/thresholds.yml`), lists manifests without a lockfile in their folder or a parent folder, and never gives no finding when a lockfile gave nothing (too large, Git LFS pointer, invalid), when package files have no parser (`data/ecosystems.yml`) or when no component was found."
+how: "Reads all lockfiles (`src/repo/lockfiles.ts`, up to the `repo` limit in `data/thresholds.yml`), lists manifests without a lockfile in their folder or a parent folder (`lockfiles` and `partial_locks` in `data/packages.yml`), and never gives no finding when a lockfile gave nothing (too large, Git LFS pointer, invalid), when package files have no parser (`data/ecosystems.yml`) or when no component was found."
 fix_hint: "Commit a lockfile for every manifest. For an SBOM, export one from GitHub's dependency graph (Insights, Dependency graph, Export SBOM) and keep it with each release. The CRA covers products with digital elements made available in the EU, usually not pure web services."
 meta:
   last_reviewed: "2026-12-18"

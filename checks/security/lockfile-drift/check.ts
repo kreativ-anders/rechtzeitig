@@ -1,11 +1,13 @@
 import {
   FIXTURES,
-  info,
+  LOCKFILE_OF,
+  baseOf,
   capped,
   declaredDependencies,
   defineRepoCheck,
+  dirOf,
+  info,
   lockfilesFor,
-  loadYaml,
   msg,
   pass,
   pnpmDocuments,
@@ -15,13 +17,6 @@ import {
   type Finding,
 } from "../../../src/sdk.ts";
 
-const DATA = loadYaml<{ managers: Record<string, Record<string, string[]>> }>("data/packages.yml");
-const MANAGER_OF = new Map<string, { family: string; manager: string }>(
-  Object.entries(DATA.managers).flatMap(([family, ms]) => Object.entries(ms).flatMap(([manager, files]) => files.map((f) => [f, { family, manager }] as const))),
-);
-
-const dirOf = (path: string) => (path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "");
-const baseOf = (path: string) => path.split("/").pop() ?? "";
 
 type PnpmRef = string | { specifier?: string; version?: string };
 interface PnpmImporter { specifiers?: Record<string, string>; dependencies?: Record<string, PnpmRef>; devDependencies?: Record<string, PnpmRef>; optionalDependencies?: Record<string, PnpmRef> }
@@ -58,16 +53,16 @@ export default defineRepoCheck({
     // Lockfiles of two package managers in one folder: who installs decides what gets installed.
     const byDir = new Map<string, Map<string, Set<string>>>();
     for (const f of files) {
-      const m = MANAGER_OF.get(baseOf(f));
+      const m = LOCKFILE_OF.get(baseOf(f));
       if (!m) continue;
       const families = byDir.get(dirOf(f)) ?? new Map<string, Set<string>>();
-      families.set(m.family, (families.get(m.family) ?? new Set()).add(m.manager));
+      families.set(m.ecosystem, (families.get(m.ecosystem) ?? new Set()).add(m.manager));
       byDir.set(dirOf(f), families);
     }
     for (const [dir, families] of byDir) {
       for (const managers of families.values()) {
         if (managers.size < 2) continue;
-        const names = files.filter((f) => dirOf(f) === dir && MANAGER_OF.has(baseOf(f)) && managers.has(MANAGER_OF.get(baseOf(f))!.manager));
+        const names = files.filter((f) => dirOf(f) === dir && LOCKFILE_OF.has(baseOf(f)) && managers.has(LOCKFILE_OF.get(baseOf(f))!.manager));
         findings.push({ file: names[0], key: "managers", params: { managers: [...managers].sort().join(", "), files: names.map(baseOf).join(", ") } });
       }
     }
@@ -90,15 +85,15 @@ export default defineRepoCheck({
           // not valid JSON: nothing to compare
         }
         const wanted = typeof declared === "string" ? declared.split("@")[0] : undefined;
-        const present = files.filter((f) => dirOf(f) === dir && MANAGER_OF.get(baseOf(f))?.family === "npm");
-        if (wanted && present.length && !present.some((f) => MANAGER_OF.get(baseOf(f))!.manager === wanted)) {
+        const present = files.filter((f) => dirOf(f) === dir && LOCKFILE_OF.get(baseOf(f))?.ecosystem === "npm");
+        if (wanted && present.length && !present.some((f) => LOCKFILE_OF.get(baseOf(f))!.manager === wanted)) {
           findings.push({ file: manifest, key: "package_manager", params: { manager: wanted, files: present.map(baseOf).join(", ") } });
         }
       }
 
       const locks = lockfilesFor(repo, manifest);
-      // A lockfile next to it that the scan cannot read (bun.lockb, too large) may be the one in use: not compared, and no pass.
-      if (files.some((f) => dirOf(f) === dir && MANAGER_OF.has(baseOf(f)) && !parsed.has(f))) {
+      // A lockfile of this manifest next to it that the scan cannot read (bun.lockb, too large) may be the one in use: not compared, and no pass.
+      if (files.some((f) => dirOf(f) === dir && LOCKFILE_OF.get(baseOf(f))?.manifest === baseOf(manifest) && !parsed.has(f))) {
         unread.push(manifest);
         continue;
       }

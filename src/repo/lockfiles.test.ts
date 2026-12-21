@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { LOCKFILES, parserFor, purl } from "./lockfiles.ts";
+import { loadYaml } from "../data.ts";
+import { LOCKFILES, LOCKFILE_OF, LOCKS, MANIFESTS, isLockfile, parserFor, purl } from "./lockfiles.ts";
 
 const pnpm = (text: string) => LOCKFILES["pnpm-lock.yaml"](text).map((c) => `${c.name}@${c.version}${c.dev ? " dev" : ""}`);
 
@@ -117,4 +118,13 @@ test("yarn: non-registry references keep the name before their protocol", () => 
     "",
   ].join("\n");
   assert.deepEqual(yarn(berry), ["pkg:npm/dep@2.0.0"]);
+});
+
+test("data/packages.yml: every lockfile has a parser or is named as unsupported, every parser has its manifest", () => {
+  const unsupported = Object.keys(loadYaml<{ unsupported: Record<string, string> }>("data/ecosystems.yml").unsupported).map((p) => new RegExp(p));
+  for (const name of LOCKFILE_OF.keys()) assert.ok(parserFor(name) || unsupported.some((re) => re.test(name)), name);
+  for (const name of Object.keys(LOCKFILES)) if (name !== "requirements.txt") assert.ok(LOCKFILE_OF.has(name), name);
+  assert.ok(!LOCKS["pyproject.toml"].includes("requirements.txt"), "requirements.txt may list only part of pyproject.toml");
+  assert.ok(MANIFESTS["pyproject.toml"].includes("requirements.txt"));
+  assert.ok(isLockfile("a/npm-shrinkwrap.json") && isLockfile("requirements-dev.txt") && !isLockfile("package.json"));
 });

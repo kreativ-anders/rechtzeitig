@@ -11,6 +11,10 @@
 # Gemma 4 models are Apache-2.0 and not listed. Adding a model changes results: mention ai-models.yml in the
 # commit message.
 
+# Files read for model ids: code, notebooks and configuration. Tests (`tests` in data/code-paths.yml), fixtures and
+# lockfiles (data/packages.yml) are left out.
+code_files: '\.(py|ipynb|js|mjs|cjs|ts|tsx|jsx|go|rs|java|kt|rb|php|json|ya?ml|toml|env\.example|cfg|ini)$|(^|/)(Modelfile|Dockerfile)$'
+
 # Files that list models as data rather than use them, such as this file in a copy of rechtzeitig.
 skip_files: '(^|/)ai-models\.ya?ml$'
 

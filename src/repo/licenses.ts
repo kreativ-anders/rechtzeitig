@@ -138,7 +138,9 @@ export function spdxStatus(id: string): "current" | "deprecated" | "custom" | "u
   return "unknown";
 }
 
-export const isSpdxException = (id: string) => EXCEPTIONS.has(id.toLowerCase()) || /Commons-?Clause/i.test(id);
+/** A listed SPDX exception, a custom AdditionRef- (SPDX 2.3) or a Commons Clause */
+export const isSpdxException = (id: string) =>
+  EXCEPTIONS.has(id.toLowerCase()) || /^(DocumentRef-[A-Za-z0-9.-]+:)?AdditionRef-[A-Za-z0-9.-]+$/.test(id) || /Commons-?Clause/i.test(id);
 
 // ---------- Categories
 

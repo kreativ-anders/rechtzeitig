@@ -15,7 +15,7 @@ GitHub Action that scans a website and its repository for German legal basics an
 | License groups, update tools | `data/licenses.yml`, `data/update-tools.yml` |
 | Lists for single checks (countries, cookie names, error traces, closed services) | `data/*.yml` |
 | Thresholds and list caps of all checks | `data/thresholds.yml` |
-| Lockfile parsers | `src/repo/lockfiles.ts` |
+| Lockfile parsers; which lockfile locks which manifest | `src/repo/lockfiles.ts`; `lockfiles` in `data/packages.yml` |
 | Package files without a parser, registries, ecosystems with license data | `data/ecosystems.yml` |
 | Allowed source domains for `meta.sources` | `data/source-domains.yml` |
 | Public Suffix List (what counts as one site), MPL-2.0 | `data/public-suffixes.dat`, refreshed with `npm run refresh-suffixes` |

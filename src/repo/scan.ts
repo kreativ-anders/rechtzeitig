@@ -117,7 +117,7 @@ export async function scanRepo(path: string, opts: RepoOptions = {}): Promise<Re
     binary,
     lockfiles: locks,
     unsupported: unsupportedFiles(files),
-    private: privateSources(files, read),
+    private: privateSources(files, read, components),
   };
 
   // Unique per component and lockfile; the same package in two lockfiles stays two entries.

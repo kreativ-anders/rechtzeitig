@@ -1,17 +1,18 @@
 // Everything a check needs. Checks import from this file and nothing else.
 
-import { hostIn, siteOf } from "./text.ts";
+import { baseOf, hostIn, siteOf } from "./text.ts";
 
 export { loadYaml } from "./data.ts";
 import { loadYaml } from "./data.ts";
-export { isWebUrl } from "./text.ts";
-export { MANIFESTS, pnpmDocuments } from "./repo/lockfiles.ts";
+export { baseOf, dirOf, isWebUrl } from "./text.ts";
+export { LOCKFILE_OF, MANIFESTS, isLockfile, pnpmDocuments } from "./repo/lockfiles.ts";
 import { MANIFESTS } from "./repo/lockfiles.ts";
 export { DECLARING, declaredDependencies, lockfilesFor, ownName, pipGitRef, pypiName, type Declared } from "./repo/manifests.ts";
 export { satisfies } from "./repo/semver.ts";
+export { SOURCES, configsFor, hostOf, isCommentLine, repoOf } from "./repo/sources.ts";
 export { loadSuppressions, SUPPRESSIONS_FILE } from "./suppress.ts";
 export {
-  LICENSE_FILE, choices, compareVersions, dependencyLicenses, detectLicenseText, hasCommonsClause, inFamily, licenseIds,
+  LICENSE_FILE, choices, compareVersions, dependencyLicenses, detectLicenseText, hasCommonsClause, inFamily, isSpdxException, licenseIds,
   licenseChanges, normalizeLicenseText, offending, readLicense, spdxStatus, unavoidable, type Classified,
 } from "./repo/licenses.ts";
 import { dependencyLicenses, type LicenseInfo } from "./repo/licenses.ts";
@@ -94,7 +95,7 @@ export const FIXTURES = /(^|\/)fixtures?\//;
 
 /** true when a package manifest lies anywhere outside fixtures, so the repository is a software project. */
 export const isSoftwareProject = (repo: RepoContext) =>
-  repo.files.some((f) => !FIXTURES.test(f) && Object.hasOwn(MANIFESTS, f.split("/").pop() ?? ""));
+  repo.files.some((f) => !FIXTURES.test(f) && Object.hasOwn(MANIFESTS, baseOf(f)));
 
 /** GitHub Actions workflow files, for `repo.find(WORKFLOWS)`. */
 export const WORKFLOWS = /^\.github\/workflows\/.*\.ya?ml$/;

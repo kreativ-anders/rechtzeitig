@@ -110,3 +110,20 @@ test("no pass when a lockfile next to the manifest could not be read", async () 
 test("skips when no manifest has a lockfile to compare", async () => {
   assert.equal((await runRepoCheck(here, { "package.json": pkg({ react: "^19.0.0" }) })).status, "skip");
 });
+
+test("compares npm-shrinkwrap.json like package-lock.json", async () => {
+  const stale = await runRepoCheck(here, { "package.json": pkg({ react: "^19.0.0" }), "npm-shrinkwrap.json": npmLock({ react: "18.3.1" }) });
+  assert.deepEqual(stale.raw.details?.map((d) => [d.key, d.params?.lockfile]), [["stale", "npm-shrinkwrap.json"]]);
+});
+
+test("no pass when the Cargo.lock of a Cargo.toml could not be read", async () => {
+  const result = await runRepoCheck(here, { "Cargo.toml": '[package]\nname = "a"\n[dependencies]\nserde = "1.0"\n', "Cargo.lock": "\u0000" });
+  assert.equal(result.status, "info");
+  assert.deepEqual(result.details, ["Cargo.toml"]);
+});
+
+test("an unread lockfile of another manifest next to package.json does not stop the comparison", async () => {
+  const files = { "package.json": pkg({ react: "^19.0.0" }), "package-lock.json": npmLock({ react: "18.3.1" }), "Pipfile.lock": "{" };
+  const result = await runRepoCheck(here, files);
+  assert.deepEqual(result.raw.details?.map((d) => d.key), ["stale"]);
+});

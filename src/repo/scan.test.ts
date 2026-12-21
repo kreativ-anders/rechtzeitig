@@ -6,6 +6,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { scanRepo } from "./scan.ts";
 import { LOCKFILES } from "./lockfiles.ts";
+import { privateSources } from "./coverage.ts";
+import { hostOf, repoOf } from "./sources.ts";
 import { cpuMs } from "../../test/helpers.ts";
 
 test("go.mod: reads require blocks and single lines, fast on any input", async () => {
@@ -130,4 +132,47 @@ test("LRU cache: many small files stay readable, large and binary unchanged", as
   for (let i = 0; i < 200; i++) assert.equal(repo?.read(`f${i}.txt`), `content-${i}-`.repeat(20), `f${i}.txt re-read correctly`);
   assert.equal(repo?.read("huge.txt"), undefined);
   assert.deepEqual(repo?.coverage.large, ["huge.txt"]);
+});
+
+test("private sources: configs and requirements read with the patterns of security/install-sources", () => {
+  const files: Record<string, string> = {
+    "requirements.txt": "--find-links https://wheels.corp.example/simple\n-f ./wheels\n# --index-url https://old.corp.example/\nflask==3.0.0\n",
+    "requirements/base.txt": "--extra-index-url=https://token@pypi.corp.example/simple\ngit+https://git.corp.example/lib.git@v1.0;python_version>'3'\n",
+    "pip.conf": "[global]\nindex-url = https://mirror.corp.example/simple\n",
+    ".yarnrc": 'registry "https://yarn.corp.example/"\n',
+  };
+  const sources = privateSources(Object.keys(files), (p) => files[p]);
+  assert.deepEqual(sources, [
+    { file: "requirements.txt", kind: "registry", source: "wheels.corp.example" },
+    { file: "requirements/base.txt", kind: "registry", source: "pypi.corp.example" },
+    { file: "requirements/base.txt", kind: "git", source: "git.corp.example/lib" },
+    { file: "pip.conf", kind: "registry", source: "mirror.corp.example" },
+    { file: ".yarnrc", kind: "registry", source: "yarn.corp.example" },
+  ]);
+});
+
+test("private sources: the resolved source of each component, git by the patterns of security/install-sources", () => {
+  const components = [
+    { ecosystem: "npm" as const, source: "package-lock.json", resolved: "https://npm.corp.example/a/-/a-1.0.0.tgz" },
+    { ecosystem: "npm" as const, source: "package-lock.json", resolved: "https://registry.npmjs.org/b/-/b-1.0.0.tgz" },
+    { ecosystem: "npm" as const, source: "yarn.lock", resolved: "https://codeload.github.com/org/c/tar.gz/0123456789abcdef0123456789abcdef01234567" },
+    { ecosystem: "npm" as const, source: "yarn.lock", resolved: "git+ssh://git@github.com/org/d.git?ref=main" },
+    { ecosystem: "pypi" as const, source: "uv.lock", resolved: "https://pypi.corp.example/simple" },
+    { ecosystem: "composer" as const, source: "composer.lock", resolved: "https://api.github.com/repos/org/e/zipball/abc" },
+  ];
+  const files = ["composer.lock", "package-lock.json", "uv.lock", "yarn.lock"];
+  // composer.lock: a download URL on a code host, not a registry, so not named.
+  assert.deepEqual(privateSources(files, () => "", components), [
+    { file: "package-lock.json", kind: "registry", source: "npm.corp.example" },
+    { file: "uv.lock", kind: "registry", source: "pypi.corp.example" },
+    { file: "yarn.lock", kind: "git", source: "github.com/org/c" },
+    { file: "yarn.lock", kind: "git", source: "github.com/org/d" },
+  ]);
+});
+
+test("hostOf and repoOf never keep credentials", () => {
+  assert.equal(hostOf("git+https://user:token@git.corp.example/x.git"), "git.corp.example");
+  assert.equal(hostOf("./wheels"), undefined);
+  assert.equal(repoOf("git+https://token@host.example/org/repo.git@v1#egg=x"), "host.example/org/repo");
+  assert.equal(repoOf("git@github.com:org/repo.git"), "github.com/org/repo");
 });

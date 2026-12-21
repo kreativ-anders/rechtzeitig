@@ -23,8 +23,9 @@ unsupported:
 # legal/unknown-licenses says that their licenses were not checked.
 licenses_in_lockfile: [npm, composer]
 
-# Hosts of the public registries. Any other host in .npmrc, .yarnrc.yml, a lockfile or a requirements
-# file is named in the report as a private source. rechtzeitig never contacts it.
+# Hosts of the public registries. Any other host in a package manager config or requirements file
+# (`configs` in data/install-sources.yml) or in a lockfile's resolved URL is named in the report as a private
+# source. rechtzeitig never contacts it.
 public_registries:
   - registry.npmjs.org
   - registry.yarnpkg.com
@@ -38,3 +39,8 @@ public_registries:
   - crates.io
   - index.crates.io
   - proxy.golang.org
+
+# Ecosystems whose lockfiles record the registry or index URL a package came from. composer.lock and Cargo.lock
+# record download URLs on code hosts (GitHub zipballs, the crates.io index on GitHub) instead, so their hosts
+# are not named; their git sources are.
+registry_in_resolved: [npm, pypi, pub]

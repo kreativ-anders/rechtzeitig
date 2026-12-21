@@ -61,3 +61,8 @@ test("no pass when one of its files could not be read", async () => {
   assert.equal(result.status, "info");
   assert.deepEqual(result.details, ["AGENTS.md: Not read: too large or only a Git LFS pointer."]);
 });
+
+test("leaves e2e tests and Rust _test.rs files alone like other tests", async () => {
+  const result = await runRepoCheck(here, { "e2e/bidi.ts": "x\u202E", "src/parse_test.rs": "x\u2066", "src/a.js": "x" });
+  assert.equal(result.status, "pass");
+});
