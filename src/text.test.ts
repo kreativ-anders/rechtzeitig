@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { siteOf } from "./text.ts";
+import { siteOf, webHost } from "./text.ts";
 
 test("siteOf keeps ordinary registrable domains", () => {
   assert.equal(siteOf("www.example.de"), "example.de");
@@ -58,4 +58,17 @@ test("siteOf matches internationalized suffixes in ASCII and Unicode form", () =
   const ascii = new URL("http://a.b.個人.香港/").hostname;
   assert.equal(siteOf(ascii), new URL("http://b.個人.香港/").hostname);
   assert.equal(siteOf("a.b.個人.香港"), new URL("http://b.個人.香港/").hostname);
+});
+
+test("webHost gives only the host name: no user, password or port, nothing for other or invalid URLs", () => {
+  assert.equal(webHost("https://user:pass@example.com/form"), "example.com");
+  assert.equal(webHost("https://user@example.com:8443/x"), "example.com");
+  assert.equal(webHost("HTTP://Example.COM"), "example.com");
+  assert.equal(webHost("http://[::1]:8080/"), "[::1]");
+  assert.equal(webHost("https://"), undefined);
+  assert.equal(webHost("https://exa mple.com"), undefined);
+  assert.equal(webHost("javascript:void(0)"), undefined);
+  assert.equal(webHost("/contact"), undefined);
+  assert.equal(webHost(""), undefined);
+  assert.equal(webHost(undefined), undefined);
 });

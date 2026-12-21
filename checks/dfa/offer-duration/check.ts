@@ -1,12 +1,11 @@
-import { capped, defineCheck, loadYaml, loaded, msg, pass, skip, warn, type Finding, type Page } from "../../../src/sdk.ts";
+import { INFO_CONCEPTS, capped, defineCheck, loadYaml, loaded, msg, pass, skip, warn, threshold, type Finding, type Page } from "../../../src/sdk.ts";
 
 const DATE = new RegExp(loadYaml<{ date: string[] }>("data/shop.yml").date.join("|"));
-const CONTEXT = loadYaml<Record<string, { context_lines: number }>>("data/thresholds.yml")["dfa/offer-duration"].context_lines;
-const LEGAL = ["imprint", "privacy", "terms", "withdrawal_info"];
+const CONTEXT = threshold<{ context_lines: number }>("dfa/offer-duration").context_lines;
 
 export default defineCheck({
   run(ctx) {
-    const legal = new Set(LEGAL.map((c) => ctx.legalPage(c)?.page).filter((p): p is Page => !!p));
+    const legal = new Set(INFO_CONCEPTS.map((c) => ctx.legalPage(c)?.page).filter((p): p is Page => !!p));
     const pages = ctx.observedPages.filter((p) => !legal.has(p));
     if (!pages.length) return skip(msg("no_pages"));
     const found: Finding[] = [];

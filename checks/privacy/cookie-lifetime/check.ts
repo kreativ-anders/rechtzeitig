@@ -1,6 +1,6 @@
-import { defineCheck, info, jsIncomplete, loadYaml, msg, pass, siteCookies, skip, warn, type Finding } from "../../../src/sdk.ts";
+import { defineCheck, info, jsIncomplete, msg, pass, siteCookies, skip, warn, threshold, type Finding } from "../../../src/sdk.ts";
 
-const MAX_DAYS = loadYaml<Record<string, { max_days: number }>>("data/thresholds.yml")["privacy/cookie-lifetime"].max_days;
+const MAX_DAYS = threshold<{ max_days: number }>("privacy/cookie-lifetime").max_days;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export default defineCheck({

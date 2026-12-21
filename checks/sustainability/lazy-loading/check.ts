@@ -1,7 +1,7 @@
-import { capped, defineCheck, isWebUrl, loadYaml, msg, pass, skip, unique, warn, type Finding } from "../../../src/sdk.ts";
+import { capped, defineCheck, isWebUrl, msg, pass, skip, unique, warn, threshold, type Finding } from "../../../src/sdk.ts";
 
 /** Smaller images (tracking pixels, icons) are not worth deferring. CSS pixels. */
-const { min_size: MIN_SIZE } = loadYaml<Record<string, { min_size: number }>>("data/thresholds.yml")["sustainability/lazy-loading"];
+const { min_size: MIN_SIZE } = threshold<{ min_size: number }>("sustainability/lazy-loading");
 
 export default defineCheck({
   run(ctx) {

@@ -1,9 +1,8 @@
-import { contrast, defineCheck, loadYaml, msg, pass, skip, warn, type Finding, type Link, type Style } from "../../../src/sdk.ts";
+import { contrast, defineCheck, msg, oneDecimal, pass, skip, warn, threshold, type Finding, type Link, type Style } from "../../../src/sdk.ts";
 
-const LIMITS = loadYaml<Record<string, { min_area_ratio: number; min_font_ratio: number; contrast: { readable: number; low: number } }>>("data/thresholds.yml")["privacy/consent-equal-choice"];
+const LIMITS = threshold<{ min_area_ratio: number; min_font_ratio: number; contrast: { readable: number; low: number } }>("privacy/consent-equal-choice");
 
 const area = (s: Style) => s.width * s.height;
-const round = (n: number) => Math.round(n * 10) / 10;
 /** The most prominent of several buttons: the largest visible one. */
 const largest = (links: Link[]) => links.filter((l) => l.style && area(l.style) > 0).sort((a, b) => area(b.style!) - area(a.style!))[0];
 
@@ -30,11 +29,11 @@ export default defineCheck({
       const ratio = area(no.style) / area(yes.style);
       if (ratio < LIMITS.min_area_ratio) details.push({ key: "smaller", params: { ...names, percent: Math.round(ratio * 100) } });
       if (no.style.fontSize < yes.style.fontSize * LIMITS.min_font_ratio) {
-        details.push({ key: "smaller_font", params: { ...names, reject_size: round(no.style.fontSize), accept_size: round(yes.style.fontSize) } });
+        details.push({ key: "smaller_font", params: { ...names, reject_size: oneDecimal(no.style.fontSize), accept_size: oneDecimal(yes.style.fontSize) } });
       }
       const [cy, cn] = [contrast(yes.style), contrast(no.style)];
       if (cy !== undefined && cn !== undefined && cy >= LIMITS.contrast.readable && cn < LIMITS.contrast.low) {
-        details.push({ key: "low_contrast", params: { ...names, reject_ratio: round(cn), accept_ratio: round(cy) } });
+        details.push({ key: "low_contrast", params: { ...names, reject_ratio: oneDecimal(cn), accept_ratio: oneDecimal(cy) } });
       }
     }
     if (details.length) return warn(msg("unequal", { count: details.length }), details);

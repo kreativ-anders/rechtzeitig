@@ -2,10 +2,11 @@ import { randomUUID } from "node:crypto";
 import { basename } from "node:path";
 import { OUTCOMES, type Outcome, type OutcomeStatus } from "./runner.ts";
 import { SEVERITIES } from "./rules.ts";
-import { loadYaml } from "./data.ts";
+import { threshold } from "./data.ts";
 import type { Params, RepoContext, RepoCoverage, ScanContext } from "./sdk.ts";
 import { oneLine } from "./text.ts";
 import { render, renderFinding } from "./messages.ts";
+import { HOMEPAGE } from "./wiki.ts";
 
 const ICONS: Record<OutcomeStatus, string> = {
   fail: "❌",
@@ -26,7 +27,6 @@ export const say = (o: Outcome) => render(o.message, o.id);
 /** The outcome's details, one line each. */
 export const where = (o: Outcome) => o.details.map((d) => renderFinding(d, o.id));
 
-const HOMEPAGE = "https://github.com/kreativ-anders/rechtzeitig";
 const MAKER = "https://kreativ-anders.de";
 
 // Report wording comes from lang/en.yml `messages.report`; rule titles, legal bases and fix hints from each rule.yml.
@@ -86,8 +86,8 @@ function suppressionLines(o: Outcome, esc: (s: string) => string): string[] {
 /** Skipped before it started: no target or left out by `modules`. Listed once per reason, not per check. */
 const notStarted = (o: Outcome) => o.because?.kind === "target" || o.because?.kind === "module";
 
-const MAX_LISTED = loadYaml<{ common: { max_listed: number } }>("data/thresholds.yml").common.max_listed;
-const MAX_FILE_MB = loadYaml<{ repo: { max_file_bytes: number } }>("data/thresholds.yml").repo.max_file_bytes / 1_000_000;
+const MAX_LISTED = threshold<{ max_listed: number }>("common").max_listed;
+const MAX_FILE_MB = threshold<{ max_file_bytes: number }>("repo").max_file_bytes / 1_000_000;
 
 interface NotRunGroup {
   /** One line with the count and how to turn the checks on. */

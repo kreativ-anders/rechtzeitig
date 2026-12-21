@@ -1,4 +1,4 @@
-import { FIXTURES, capped, defineRepoCheck, fail, findSecrets, lineAt, loadYaml, msg, pass, skip, unreadResult, warn, type Finding } from "../../../src/sdk.ts";
+import { FIXTURES, capped, defineRepoCheck, entropy, fail, findSecrets, lineAt, loadYaml, msg, pass, skip, unreadResult, warn, threshold, type Finding } from "../../../src/sdk.ts";
 
 const AGENT = loadYaml<{
   instructions: string[];
@@ -8,9 +8,7 @@ const AGENT = loadYaml<{
   placeholder: string;
   secret_flag: string;
 }>("data/agent-files.yml");
-const LIMITS = loadYaml<{ "security/agent-config-secrets": { min_length: number; min_entropy: number } }>("data/thresholds.yml")[
-  "security/agent-config-secrets"
-];
+const LIMITS = threshold<{ min_length: number; min_entropy: number }>("security/agent-config-secrets");
 
 const AGENT_FILES = [...AGENT.instructions, ...AGENT.config].map((p) => new RegExp(p));
 const SECRET_KEY = new RegExp(AGENT.secret_key, "i");
@@ -19,13 +17,6 @@ const PLACEHOLDER = new RegExp(AGENT.placeholder, "i");
 // "KEY": "value", KEY = "value", KEY: value, KEY=value (JSON, YAML, TOML, .env lines in Markdown).
 const PAIR = /["']?([A-Za-z_][\w.-]*)["']?\s*(?::|=)\s*["']?([^"'\s,;}]+(?: [^"'\s,;}]+)?)["']?/g;
 const FLAG = new RegExp(`["']?${AGENT.secret_flag}["']?(?:\\s*=\\s*|["']?\\s*,\\s*["']|\\s+)["']?([^"'\\s,\\]]+)`, "gi");
-
-/** Shannon entropy in bits per character. */
-function entropy(s: string): number {
-  const counts = new Map<string, number>();
-  for (const c of s) counts.set(c, (counts.get(c) ?? 0) + 1);
-  return [...counts.values()].reduce((sum, n) => sum - (n / s.length) * Math.log2(n / s.length), 0);
-}
 
 /** A value that looks like a real credential, not a reference, placeholder, path or URL. */
 function literal(value: string): boolean {

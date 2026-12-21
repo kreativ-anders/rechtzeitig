@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { SEVERITIES, reviewProblems, switchSpec, type Switch } from "./rules.ts";
 import { loadChecks, moduleOf, scopeOf, type LoadedCheck, type Scope } from "./runner.ts";
 import { CATEGORIES, NEEDS_EXPIRY, SUPPRESSIONS_FILE, SUPPRESSIONS_RULE } from "./suppress.ts";
-import { loadYaml } from "./data.ts";
+import { loadYaml, threshold } from "./data.ts";
 import { WIKI, groupPage } from "./wiki.ts";
 import { reportSchema } from "./report-json.ts";
 
@@ -125,7 +125,7 @@ export function wikiPages(checks: LoadedCheck[], inputs: Record<string, ActionIn
  * src/suppress.ts validates the same and more (placeholders, dates in the past); the scan never relies on the schema.
  */
 export function suppressionsSchema(checks: LoadedCheck[]): string {
-  const limits = loadYaml<Record<string, { min_reason_chars: number; max_expiry_days: number }>>("data/thresholds.yml")["quality/suppressions"];
+  const limits = threshold<{ min_reason_chars: number; max_expiry_days: number }>("quality/suppressions");
   const rules = checks.map((c) => c.rule).filter((r) => r.id !== SUPPRESSIONS_RULE).sort((a, b) => a.id.localeCompare(b.id));
   const schema = {
     $schema: "https://json-schema.org/draft/2020-12/schema",

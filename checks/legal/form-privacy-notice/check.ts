@@ -1,14 +1,6 @@
-import { defineCheck, isWebUrl, msg, pass, skip, warn, type Finding } from "../../../src/sdk.ts";
+import { defineCheck, msg, webHost, pass, skip, warn, type Finding } from "../../../src/sdk.ts";
 
 // Login forms reuse data the person gave before; they need no new notice.
-// Host a form sends to; none for an empty or javascript: action.
-const hostOf = (action: string) => {
-  try {
-    return isWebUrl(action) ? new URL(action).hostname : undefined;
-  } catch {
-    return undefined;
-  }
-};
 const isLogin = (fields: string[]) => fields.length <= 2 && fields.some((f) => f.startsWith("password:"));
 
 export default defineCheck({
@@ -20,7 +12,7 @@ export default defineCheck({
     const missing = forms
       .filter((f) => !ctx.links("privacy", f.links).length && !ctx.says("privacy", f.text))
       .map((f): Finding => {
-        const host = hostOf(f.action);
+        const host = webHost(f.action);
         const params = { page: f.page, fields: f.fields.join(", ") };
         return host && ctx.isThirdParty(host) ? { key: "form_to", params: { ...params, host } } : { key: "form", params };
       });

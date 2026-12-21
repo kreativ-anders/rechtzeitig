@@ -1,9 +1,8 @@
-import { WORKFLOWS, defineRepoCheck, fail, lineAt, loadYaml, msg, pass, skip, unreadResult, warn, type Finding } from "../../../src/sdk.ts";
+import { UNTRUSTED_EXPRESSION, WORKFLOWS, defineRepoCheck, fail, lineAt, loadYaml, msg, pass, skip, unreadResult, warn, workflowTriggers, type Finding } from "../../../src/sdk.ts";
 
-const DATA = loadYaml<{ untrusted: string[]; privileged_triggers: string[]; pr_head: string[]; pipe_to_shell: string }>(
+const DATA = loadYaml<{ privileged_triggers: string[]; pr_head: string[]; pipe_to_shell: string }>(
   "data/workflow-risks.yml",
 );
-const UNTRUSTED = new RegExp(`\\$\\{\\{[^}]*\\b(${DATA.untrusted.join("|")})`);
 const PR_HEAD = new RegExp(DATA.pr_head.join("|"));
 const PIPE = new RegExp(DATA.pipe_to_shell);
 const SCRIPT_KEY = /^(\s*(?:-\s+)?)(run|script):(.*)$/;
@@ -14,10 +13,6 @@ interface Workflow {
   permissions?: unknown;
   jobs?: Record<string, { permissions?: unknown; steps?: Array<{ uses?: string; with?: { ref?: unknown } }> }>;
 }
-
-/** Trigger names of `on:`, which may be a string, a list or a map. */
-const triggers = (on: unknown): string[] =>
-  typeof on === "string" ? [on] : Array.isArray(on) ? on.map(String) : on && typeof on === "object" ? Object.keys(on) : [];
 
 /** Lines inside `run:` and `script:` values, with their 1-based line numbers. */
 function scriptLines(text: string): Array<{ line: number; code: string }> {
@@ -47,7 +42,7 @@ export default defineRepoCheck({
       const lines = text.split("\n");
       const doc = repo.yaml<Workflow>(file);
 
-      const trigger = triggers(doc?.on).find((t) => DATA.privileged_triggers.includes(t));
+      const trigger = workflowTriggers(doc?.on).find((t) => DATA.privileged_triggers.includes(t));
       if (trigger) {
         for (const job of Object.values(doc?.jobs ?? {})) {
           for (const step of job?.steps ?? []) {
@@ -60,7 +55,7 @@ export default defineRepoCheck({
       }
 
       for (const { line, code } of scriptLines(text)) {
-        const expr = UNTRUSTED.exec(code);
+        const expr = UNTRUSTED_EXPRESSION.exec(code);
         if (expr) failed.push({ file, line, key: "injection", params: { expr: expr[1] } });
         if (PIPE.test(code)) warned.push({ file, line, key: "pipe_to_shell" });
       }

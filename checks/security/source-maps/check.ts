@@ -1,12 +1,12 @@
-import { capped, defineCrossCheck, info, loadYaml, msg, pass, siteCode, skip, warn, type Finding } from "../../../src/sdk.ts";
+import { capped, defineCrossCheck, info, msg, pass, siteCode, skip, warn, threshold, type Finding } from "../../../src/sdk.ts";
 
 /** Bundler prefixes and relative parts in front of a source path: webpack://app/./src/x.ts → src/x.ts. */
 const PREFIX = /^(?:[a-z][\w+.-]*:\/\/[^/]*\/?)?(?:\.{1,2}\/|\/)*/i;
 const clean = (source: string) => source.replace(/[?#].*$/, "").replace(PREFIX, "");
 /** Paths with fewer parts than this ("index.ts") match too many files to count (data/thresholds.yml). */
-const MIN_PARTS = loadYaml<Record<string, { min_parts: number }>>("data/thresholds.yml")["security/source-maps"].min_parts;
+const MIN_PARTS = threshold<{ min_parts: number }>("security/source-maps").min_parts;
 /** At most this many maps are requested (src/probe.ts). */
-const MAX_MAPS = loadYaml<{ code: { max_maps: number } }>("data/thresholds.yml").code.max_maps;
+const MAX_MAPS = threshold<{ max_maps: number }>("code").max_maps;
 
 /** Every ending of a path with at least MIN_PARTS parts: a/b/c.ts → a/b/c.ts, b/c.ts. */
 const endings = (path: string) => {

@@ -1,7 +1,7 @@
-import { WORKFLOWS, capped, codeFiles, defineRepoCheck, findInCode, loadYaml, msg, pass, skip, toFindings, unreadResult, warn, type Finding, type PatternSet } from "../../../src/sdk.ts";
+import { WORKFLOWS, capped, codeFiles, defineRepoCheck, findInCode, loadYaml, msg, pass, skip, toFindings, unreadResult, warn, threshold, type Finding, type PatternSet } from "../../../src/sdk.ts";
 
 const DATA = loadYaml<Record<string, { check_words: string; harmless_steps: string; commands: PatternSet; suppressions: PatternSet }>>("data/code-quality.yml")["quality/neutralized-ci"];
-const LIMITS = loadYaml<Record<string, { top_lines: number; min_files: number; min_share: number }>>("data/thresholds.yml")["quality/neutralized-ci"];
+const LIMITS = threshold<{ top_lines: number; min_files: number; min_share: number }>("quality/neutralized-ci");
 const CHECK_WORDS = new RegExp(DATA.check_words, "i");
 const HARMLESS = new RegExp(DATA.harmless_steps, "i");
 /** A step or job that may fail, or is switched off, without the run failing. */

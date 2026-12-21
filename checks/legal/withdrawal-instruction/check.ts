@@ -1,17 +1,9 @@
-import { defineCheck, loaded, msg, pageLinks, pass, warn, type Finding, type Page, type ScanContext } from "../../../src/sdk.ts";
-
-/** The withdrawal instructions: their own page, else the T&Cs when they contain them. */
-function instructions(ctx: ScanContext): { page: Page; inTerms: boolean } | undefined {
-  const own = ctx.legalPage("withdrawal_info")?.page;
-  if (own && loaded(own.js)) return { page: own, inTerms: false };
-  const terms = ctx.legalPage("terms")?.page;
-  if (terms && loaded(terms.js) && ctx.says("withdrawal_instruction", terms.js.text)) return { page: terms, inTerms: true };
-  return undefined;
-}
+import { defineCheck, msg, pageLinks, pageOrTerms, pass, warn, type Finding } from "../../../src/sdk.ts";
 
 export default defineCheck({
   run(ctx) {
-    const found = instructions(ctx);
+    // Their own page, else the T&Cs when they contain them.
+    const found = pageOrTerms(ctx, "withdrawal_info", "withdrawal_instruction");
     if (!found) return warn(msg("no_page"));
     const { page, inTerms } = found;
     const where = ctx.short(page.url);

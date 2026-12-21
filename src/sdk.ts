@@ -1,10 +1,10 @@
 // Everything a check needs. Checks import from this file and nothing else.
 
-import { baseOf, hostIn, siteOf } from "./text.ts";
+import { baseOf, escapeRegExp, hostIn, siteOf } from "./text.ts";
 
-export { loadYaml } from "./data.ts";
-import { loadYaml } from "./data.ts";
-export { baseOf, dirOf, isWebUrl } from "./text.ts";
+export { loadYaml, threshold } from "./data.ts";
+import { loadYaml, threshold } from "./data.ts";
+export { baseOf, dirOf, escapeRegExp, isWebUrl, webHost } from "./text.ts";
 export { LOCKFILE_OF, MANIFESTS, isLockfile, pnpmDocuments } from "./repo/lockfiles.ts";
 import { MANIFESTS } from "./repo/lockfiles.ts";
 export { DECLARING, declaredDependencies, lockfilesFor, ownName, pipGitRef, pypiName, type Declared } from "./repo/manifests.ts";
@@ -13,7 +13,7 @@ export { SOURCES, configsFor, hostOf, isCommentLine, repoOf } from "./repo/sourc
 export { loadSuppressions, SUPPRESSIONS_FILE } from "./suppress.ts";
 export {
   LICENSE_FILE, choices, compareVersions, dependencyLicenses, detectLicenseText, hasCommonsClause, inFamily, isSpdxException, licenseIds,
-  licenseChanges, normalizeLicenseText, offending, readLicense, spdxStatus, unavoidable, type Classified,
+  licenseChanges, licenseFamilies, normalizeLicenseText, networkCopyleft, offending, readLicense, spdxStatus, unavoidable, type Classified,
 } from "./repo/licenses.ts";
 import { dependencyLicenses, type LicenseInfo } from "./repo/licenses.ts";
 
@@ -99,6 +99,16 @@ export const isSoftwareProject = (repo: RepoContext) =>
 
 /** GitHub Actions workflow files, for `repo.find(WORKFLOWS)`. */
 export const WORKFLOWS = /^\.github\/workflows\/.*\.ya?ml$/;
+
+/** security.txt files in the repository, for `repo.find(SECURITY_TXT)`. */
+export const SECURITY_TXT = /(^|\/)\.well-known\/security\.txt$/;
+
+/** Trigger names of a workflow's `on:`, which may be a string, a list or a map. */
+export const workflowTriggers = (on: unknown): string[] =>
+  typeof on === "string" ? [on] : Array.isArray(on) ? on.map(String) : on && typeof on === "object" ? Object.keys(on) : [];
+
+/** A `${{ }}` expression that reads input an outsider controls (`untrusted` in data/workflow-risks.yml); group 1 names it. */
+export const UNTRUSTED_EXPRESSION = new RegExp(`\\$\\{\\{[^}]*\\b(${loadYaml<{ untrusted: string[] }>("data/workflow-risks.yml").untrusted.join("|")})`);
 
 /** Fewer visible characters than this count as an empty page. */
 export const MIN_TEXT = 100;
@@ -251,8 +261,32 @@ export function linkedPageResult(ctx: ScanContext, concept: LegalConcept): Resul
   return pass(msg("found", { page, where }));
 }
 
+/** A legal text on its own linked page, else in the T&Cs when they contain its `wording` (lang/*.yml), as withdrawal instructions or the accessibility statement may be. */
+export function pageOrTerms(ctx: ScanContext, concept: LegalConcept, wording: string): { page: Page; inTerms: boolean } | undefined {
+  const own = loadedPage(ctx, concept);
+  if (own) return { page: own, inTerms: false };
+  const terms = loadedPage(ctx, "terms");
+  if (terms && ctx.says(wording, terms.js.text)) return { page: terms, inTerms: true };
+  return undefined;
+}
+
+/** Legal pages that show amounts (share capital, fees) but offer nothing, left out where a check looks for offers. */
+export const INFO_CONCEPTS: readonly LegalConcept[] = ["imprint", "privacy", "terms", "withdrawal_info"];
+
+// ---------- Shop pages
+
+const SHOP_PRICE = new RegExp(loadYaml<{ price: string[] }>("data/shop.yml").price.join("|"), "i");
+/** Text with every run of white space as one space, as prices are matched. */
+export const oneSpace = (text: string) => text.replace(/\s+/g, " ");
+/** true for a price with cents (`price` in data/shop.yml) in text whose white space is `oneSpace`. */
+export const isPrice = (text: string) => SHOP_PRICE.test(text);
+/** A shop page shows a price with cents and has a cart, checkout or buy link or button. */
+export const isShopPage = (ctx: ScanContext, page: Page) => isPrice(oneSpace(page.js.text)) && pageLinks(page).some((l) => ctx.says("shop", l.label));
+/** Struck-through prices of a page, from both loads, without repeats. */
+export const struckPrices = (page: Page): string[] => unique([...page.js.struck, ...page.noJs.struck].map(oneSpace), (s) => s).filter(isPrice);
+
 const APP_STORES = loadYaml<{ app_store: string[] }>("data/shop.yml").app_store;
-const LOGIN_FIELDS = loadYaml<{ common: { login_form_max_fields: number } }>("data/thresholds.yml").common.login_form_max_fields;
+const LOGIN_FIELDS = threshold<{ login_form_max_fields: number }>("common").login_form_max_fields;
 /** A link into an app store (data/shop.yml `app_store`): the function would need an app download. */
 function appStore(href: string | null): boolean {
   try {
@@ -339,6 +373,9 @@ export interface Service {
   pages: Set<string>;
 }
 
+/** Country codes of the European Economic Area (`eea` in data/countries.yml). */
+export const EEA = new Set(loadYaml<{ eea: string[] }>("data/countries.yml").eea);
+
 /** Third-party services contacted by the site's own pages, keyed by vendor name, else by the host's site. */
 export function thirdPartyServices(ctx: ScanContext): Map<string, Service> {
   const services = new Map<string, Service>();
@@ -399,7 +436,7 @@ const SECRET_DATA = loadYaml<{
     severity: "fail" | "warn";
   }>;
 }>("data/secrets.yml");
-const MIN_ENTROPY = loadYaml<Record<string, { entropy: Record<EntropyLevel, number> }>>("data/thresholds.yml")["security/secrets"].entropy;
+const MIN_ENTROPY = threshold<{ entropy: Record<EntropyLevel, number> }>("security/secrets").entropy;
 const SECRET_RULES = SECRET_DATA.rules.map((r) => ({ ...r, re: new RegExp(r.pattern, "g"), allowRe: r.allow ? new RegExp(r.allow) : undefined }));
 
 function claims(part: string | undefined, expected: Record<string, string>): boolean {
@@ -412,7 +449,7 @@ function claims(part: string | undefined, expected: Record<string, string>): boo
 }
 
 /** Shannon entropy in bits per character. */
-function entropy(s: string): number {
+export function entropy(s: string): number {
   const counts = new Map<string, number>();
   for (const c of s) counts.set(c, (counts.get(c) ?? 0) + 1);
   let bits = 0;
@@ -504,6 +541,9 @@ const luminance = (rgb: number[]) => {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
 const over = (top: Rgba, under: number[]) => top.slice(0, 3).map((v, i) => v * top[3] + under[i] * (1 - top[3]));
+
+/** A number rounded to one decimal, for sizes and ratios in messages. */
+export const oneDecimal = (n: number) => Math.round(n * 10) / 10;
 
 /** WCAG contrast ratio of text against its background, both laid over white; undefined when a color cannot be read. */
 export function contrast(style: Pick<Style, "color" | "background">): number | undefined {
@@ -888,7 +928,7 @@ export interface RepoContext {
   osv: string;
 }
 
-const MAX_LISTED = loadYaml<{ common: { max_listed: number } }>("data/thresholds.yml").common.max_listed;
+const MAX_LISTED = threshold<{ max_listed: number }>("common").max_listed;
 
 /** The first `common.max_listed` details (data/thresholds.yml), then one `more` finding with the count of the rest. The check's messages need `more`. */
 export function capped(details: Finding[]): Finding[] {
@@ -1050,7 +1090,7 @@ export function grepFiles(repo: RepoContext, files: { test(path: string): boolea
 }
 
 /** A path regex for files with one of these extensions. */
-export const extensions = (list: string[]) => new RegExp(`\\.(${list.map((e) => e.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})$`, "i");
+export const extensions = (list: string[]) => new RegExp(`\\.(${list.map(escapeRegExp).join("|")})$`, "i");
 
 // ---------- Consent tools (data/consent-tools.yml)
 

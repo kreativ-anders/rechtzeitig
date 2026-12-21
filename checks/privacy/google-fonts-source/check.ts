@@ -1,11 +1,10 @@
-import { capped, defineCrossCheck, directPackages, fail, info, jsIncomplete, loadYaml, msg, ownFiles, packageMatches, pass, siteRequests, type Finding } from "../../../src/sdk.ts";
+import { capped, defineCrossCheck, directPackages, escapeRegExp, fail, info, jsIncomplete, loadYaml, msg, ownFiles, packageMatches, pass, siteRequests, type Finding } from "../../../src/sdk.ts";
 
 const FONTS = loadYaml<{ hosts: string[]; packages: string[]; imports: string[]; files: string[] }>("data/fonts.yml");
-const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const HOST = new RegExp(`\\b(${FONTS.hosts.map(esc).join("|")})\\b`, "i");
-const IMPORT = new RegExp(`["'](${FONTS.imports.map(esc).join("|")})["']`);
+const HOST = new RegExp(`\\b(${FONTS.hosts.map(escapeRegExp).join("|")})\\b`, "i");
+const IMPORT = new RegExp(`["'](${FONTS.imports.map(escapeRegExp).join("|")})["']`);
 /** Templates, styles and code: the files that can load a font. */
-const CODE = new RegExp(`\\.(${FONTS.files.map(esc).join("|")})$`, "i");
+const CODE = new RegExp(`\\.(${FONTS.files.map(escapeRegExp).join("|")})$`, "i");
 /** A Content-Security-Policy that allows the hosts does not load them. */
 const CSP = /\b(font|style|default)-src\b/i;
 

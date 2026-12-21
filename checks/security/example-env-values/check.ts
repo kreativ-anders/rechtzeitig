@@ -1,7 +1,7 @@
-import { FIXTURES, capped, defineRepoCheck, loadYaml, msg, pass, skip, unreadResult, warn, type Finding } from "../../../src/sdk.ts";
+import { FIXTURES, capped, defineRepoCheck, entropy, loadYaml, msg, pass, skip, unreadResult, warn, threshold, type Finding } from "../../../src/sdk.ts";
 
 const DATA = loadYaml<Record<string, Record<string, string>>>("data/insecure-code.yml")["security/example-env-values"];
-const LIMITS = loadYaml<Record<string, { min_length: number; min_entropy: number }>>("data/thresholds.yml")["security/example-env-values"];
+const LIMITS = threshold<{ min_length: number; min_entropy: number }>("security/example-env-values");
 const TEMPLATE = new RegExp(DATA.templates, "i");
 const SECRET = new RegExp(DATA.secret_names, "i");
 const PUBLIC = new RegExp(DATA.public_names, "i");
@@ -9,13 +9,6 @@ const PLACEHOLDER = new RegExp(DATA.placeholders, "i");
 const URL_PASSWORD = new RegExp(DATA.url_password, "i");
 const LOCAL = new RegExp(DATA.local_hosts, "i");
 const LINE = /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/;
-
-/** Shannon entropy in bits per character. */
-function entropy(s: string): number {
-  const counts = new Map<string, number>();
-  for (const c of s) counts.set(c, (counts.get(c) ?? 0) + 1);
-  return [...counts.values()].reduce((sum, n) => sum - (n / s.length) * Math.log2(n / s.length), 0);
-}
 
 /** The value without quotes and without a comment after it. */
 function value(raw: string): string {

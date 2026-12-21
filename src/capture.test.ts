@@ -6,7 +6,7 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { capture, CodeCollector } from "./capture.ts";
-import { loadYaml } from "./sdk.ts";
+import { loadYaml, threshold } from "./sdk.ts";
 import { serve, testBrowser } from "../test/helpers.ts";
 
 const browser = testBrowser();
@@ -101,7 +101,7 @@ test("records subresources, images, videos, cookie expiry and banner button styl
 
 // Audit 2026-11-10: concurrent responses must not pass max_files while their bodies are still being read.
 
-const LIMIT = loadYaml<{ code: { max_files: number; max_file_chars: number } }>("data/thresholds.yml").code;
+const LIMIT = threshold<{ max_files: number; max_file_chars: number }>("code");
 type Fake = Parameters<CodeCollector["take"]>[0];
 const response = (url: string, body: string | Error, headers: Record<string, string> = {}) =>
   ({

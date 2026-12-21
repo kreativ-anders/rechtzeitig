@@ -1,6 +1,6 @@
-import { defineCheck, info, loadYaml, loaded, msg, pass, skip, warn, type Finding, type ScanContext } from "../../../src/sdk.ts";
+import { defineCheck, info, loaded, msg, pass, skip, warn, threshold, type Finding, type ScanContext } from "../../../src/sdk.ts";
 
-const LIMITS = loadYaml<Record<string, { max_notice_months: number; max_renewal_months: number }>>("data/thresholds.yml")["legal/notice-period"];
+const LIMITS = threshold<{ max_notice_months: number; max_renewal_months: number }>("legal/notice-period");
 
 /** "3 monaten" in a matched phrase as months; undefined when the unit is no week, month or year. */
 function months(ctx: ScanContext, phrase: string): number | undefined {

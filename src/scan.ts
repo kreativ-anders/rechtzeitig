@@ -4,10 +4,10 @@ import { crawl } from "./crawl.ts";
 import { loadRegistry } from "./registry.ts";
 import { loadYaml, type ScanContext } from "./sdk.ts";
 import { errorMessage } from "./text.ts";
+import { HOMEPAGE } from "./wiki.ts";
 
 /** From package.json (YAML reads JSON too). */
 export const VERSION = loadYaml<{ version: string }>("package.json").version;
-const HOMEPAGE = "https://github.com/kreativ-anders/rechtzeitig";
 
 export interface ScanOptions {
   subscriptions?: boolean;

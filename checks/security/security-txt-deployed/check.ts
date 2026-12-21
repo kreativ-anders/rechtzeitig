@@ -1,7 +1,6 @@
-import { FIXTURES, defineCrossCheck, info, msg, parseSecurityTxt, pass, skip, warn, type Finding } from "../../../src/sdk.ts";
+import { FIXTURES, SECURITY_TXT, defineCrossCheck, info, msg, parseSecurityTxt, pass, skip, warn, type Finding } from "../../../src/sdk.ts";
 
 const PATH = "/.well-known/security.txt";
-const SECURITY_TXT = /(^|\/)\.well-known\/security\.txt$/;
 const contactKey = (c: string) => c.trim().toLowerCase();
 
 export default defineCrossCheck({

@@ -1,4 +1,4 @@
-import { WORKFLOWS, capped, defineRepoCheck, loadYaml, msg, pass, skip, unreadResult, warn, type Finding } from "../../../src/sdk.ts";
+import { WORKFLOWS, capped, defineRepoCheck, escapeRegExp, loadYaml, msg, pass, skip, unreadResult, warn, type Finding } from "../../../src/sdk.ts";
 
 const DATA = loadYaml<{ release_secret_parts: string[]; notify_secret_parts: string[]; all_secrets: string }>("data/workflow-risks.yml");
 const parts = (list: string[]) => new RegExp(`(^|_)(${list.join("|")})(_|$)`, "i");
@@ -20,8 +20,6 @@ const secretNames = (value: unknown): string[] =>
 const protectedBy = (env: unknown) =>
   (typeof env === "string" && env.trim() !== "") || (!!env && typeof env === "object" && !!String((env as { name?: unknown }).name ?? "").trim());
 
-const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
 export default defineRepoCheck({
   run(repo) {
     const workflows = repo.find(WORKFLOWS);
@@ -38,7 +36,7 @@ export default defineRepoCheck({
       const jobsAt = lines.findIndex((l) => /^jobs:/.test(l));
       /** 1-based line of the first `needle` inside job `id` (a whole word, outside comments), else of the job's key. */
       const lineOf = (id: string, needle: RegExp) => {
-        const key = lines.findIndex((l, i) => i > jobsAt && new RegExp(`^(\\s+)["']?${escape(id)}["']?:\\s*(#.*)?$`).test(l));
+        const key = lines.findIndex((l, i) => i > jobsAt && new RegExp(`^(\\s+)["']?${escapeRegExp(id)}["']?:\\s*(#.*)?$`).test(l));
         if (key < 0) return undefined;
         const indent = lines[key].length - lines[key].trimStart().length;
         for (let i = key + 1; i < lines.length; i++) {

@@ -152,6 +152,8 @@ const DATA = loadYaml<LicenseData>("data/licenses.yml");
 const FAMILIES = CATEGORIES.flatMap((category) =>
   Object.entries(DATA[category]).map(([family, pattern]) => ({ category, family, re: new RegExp(pattern, "i") })),
 );
+/** The family names of one category of data/licenses.yml, in file order. */
+export const licenseFamilies = (category: (typeof CATEGORIES)[number]): string[] => Object.keys(DATA[category]);
 const LINKING = DATA.linking_exceptions.map((p) => new RegExp(p, "i"));
 
 /** Restrictiveness, least first. An alternative counts as its most restrictive license. */
@@ -209,6 +211,9 @@ export function readLicense(value: string | undefined): LicenseInfo {
   const chosen = alternatives.reduce((best, alt) => (worst(alt) < worst(best) ? alt : best));
   return { raw, status: "ok", alternatives, chosen };
 }
+
+/** true for a license that asks to offer the source to users over a network (AGPL and others in data/licenses.yml). */
+export const networkCopyleft = (t: Classified) => t.category === "network_copyleft";
 
 /** true when no alternative avoids a license for which `test` is true: `MIT OR GPL-3.0-only` avoids GPL, `MIT AND GPL-3.0-only` does not. */
 export const unavoidable = (info: LicenseInfo, test: (t: Classified) => boolean): boolean =>

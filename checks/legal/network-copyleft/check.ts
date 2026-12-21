@@ -1,19 +1,18 @@
-import { defineRepoCheck, dependencyLicenseResult, msg, offending, readLicense, unavoidable, type Classified } from "../../../src/sdk.ts";
+import { defineRepoCheck, dependencyLicenseResult, licenseFamilies, msg, networkCopyleft, offending, readLicense, unavoidable } from "../../../src/sdk.ts";
 
-const network = (t: Classified) => t.category === "network_copyleft";
-/** Families with their own explanation in lang/*.yml; the rest use `other`. */
-const FAMILIES = ["agpl", "eupl", "osl"];
+/** Families of data/licenses.yml `network_copyleft`, each with its own explanation in lang/*.yml. A classified term always has one of them, so `other` is only a guard. */
+const FAMILIES = licenseFamilies("network_copyleft");
 
 export default defineRepoCheck({
   run(repo) {
     // A project under a network copyleft license already offers its source to users.
-    if (readLicense(repo.license).alternatives.flat().some(network)) {
+    if (readLicense(repo.license).alternatives.flat().some(networkCopyleft)) {
       const result = dependencyLicenseResult(repo, () => undefined);
       return result.status === "pass" ? { ...result, message: msg("project_network", { project: repo.license }) } : result;
     }
     return dependencyLicenseResult(repo, (license) => {
-      if (!unavoidable(license, network)) return undefined;
-      const family = offending(license, network)?.family ?? "";
+      if (!unavoidable(license, networkCopyleft)) return undefined;
+      const family = offending(license, networkCopyleft)?.family ?? "";
       return FAMILIES.includes(family) ? family : "other";
     });
   },

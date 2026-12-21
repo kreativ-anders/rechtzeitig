@@ -1,8 +1,7 @@
-import { capped, contrast, defineCheck, info, jsIncomplete, loadYaml, msg, pass, skip, warn, type Finding, type OfferText } from "../../../src/sdk.ts";
+import { capped, contrast, defineCheck, info, jsIncomplete, loadYaml, msg, oneDecimal, pass, skip, warn, threshold, type Finding, type OfferText } from "../../../src/sdk.ts";
 
 const PRICE = loadYaml<{ price: string[] }>("data/shop.yml").price.map((p) => new RegExp(p, "i"));
-const LIMITS = loadYaml<Record<string, { min_font_ratio: number; min_contrast: number }>>("data/thresholds.yml")["dfa/renewal-prominence"];
-const round = (n: number) => Math.round(n * 10) / 10;
+const LIMITS = threshold<{ min_font_ratio: number; min_contrast: number }>("dfa/renewal-prominence");
 
 export default defineCheck({
   run(ctx) {
@@ -29,8 +28,8 @@ export default defineCheck({
       if (said.some((b) => !small(b) && !faint(b))) continue;
       const b = said[0];
       problems.push(small(b)
-        ? { key: "small", params: { where, text: b.text.slice(0, 120), size: round(b.fontSize), text_size: round(textSize) } }
-        : { key: "faint", params: { where, text: b.text.slice(0, 120), ratio: round(contrast(b)!) } });
+        ? { key: "small", params: { where, text: b.text.slice(0, 120), size: oneDecimal(b.fontSize), text_size: oneDecimal(textSize) } }
+        : { key: "faint", params: { where, text: b.text.slice(0, 120), ratio: oneDecimal(contrast(b)!) } });
     }
     if (problems.length) return warn(msg("found", { count: problems.length }), capped([...problems, ...missing]));
     if (missing.length) return info(msg("not_said", { count: missing.length }), capped(missing));
