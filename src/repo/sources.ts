@@ -46,9 +46,10 @@ export const isCommentLine = (line: string) => /^\s*[#;]/.test(line);
 export function hostOf(url: string): string | undefined {
   if (!/^[a-z][\w+.-]*:\/\//i.test(url)) return undefined;
   try {
-    return new URL(url.replace(/^[a-z]+\+/i, "")).hostname || undefined;
+    return new URL(url.replace(/^[a-z]+\+/i, "")).hostname.replace(/\.$/, "") || undefined;
   } catch {
-    return url.replace(/^[a-z+]+:\/\/(?:[^@/]*@)?/i, "").split(/[/:?#]/)[0] || undefined;
+    // credentials end at the last @ before the path: a password may contain a raw @
+    return url.replace(/^[a-z+]+:\/\/(?:[^/]*@)?/i, "").split(/[/:?#]/)[0].replace(/\.$/, "") || undefined;
   }
 }
 
@@ -58,8 +59,10 @@ export function hostOf(url: string): string | undefined {
  */
 export function repoOf(url: string): string {
   const s = url.replace(/^[a-z]+\+/i, "").replace(/[?#].*$/, "");
-  const scp = /^(?:[\w.-]+@)?([\w.-]+):(?!\/\/)(.+)$/.exec(s);
-  const path = scp && !/^(https?|ssh|git|file)$/i.test(scp[1]) ? `${scp[1]}/${scp[2]}` : s.replace(/^[a-z]+:\/\/(?:[^@/]*@)?/i, "");
+  // credentials end at the last @ before the path (a password may contain a raw @), in URLs and scp style
+  const url_ = /^[a-z]+:\/\//i.test(s);
+  const scp = url_ ? null : /^([\w.-]+):(?!\/\/)(.+)$/.exec(s.replace(/^[^/]*@(?=[\w.-]+:)/, ""));
+  const path = scp ? `${scp[1]}/${scp[2]}` : s.replace(/^[a-z]+:\/\/(?:[^/]*@)?/i, "");
   // A GitHub tarball (yarn classic): codeload.github.com/org/repo/tar.gz/<commit>.
   const codeload = /^codeload\.github\.com\/([^/]+\/[^/]+)/.exec(path);
   if (codeload) return `github.com/${codeload[1]}`;
