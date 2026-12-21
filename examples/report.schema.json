@@ -47,9 +47,7 @@
         },
         "languages_from": {
           "enum": [
-            "input",
-            "page",
-            "default"
+            "page"
           ]
         }
       }

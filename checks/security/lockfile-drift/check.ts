@@ -22,7 +22,6 @@ const MANAGER_OF = new Map<string, { family: string; manager: string }>(
 
 const dirOf = (path: string) => (path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "");
 const baseOf = (path: string) => path.split("/").pop() ?? "";
-const inDir = (dir: string, name: string) => (dir ? `${dir}/${name}` : name);
 
 type PnpmRef = string | { specifier?: string; version?: string };
 interface PnpmImporter { specifiers?: Record<string, string>; dependencies?: Record<string, PnpmRef>; devDependencies?: Record<string, PnpmRef>; optionalDependencies?: Record<string, PnpmRef> }

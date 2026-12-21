@@ -737,7 +737,6 @@ messages:
     incomplete:
       one: "No cookies seen without JavaScript, but {count} page did not load with JavaScript. Cookies and storage set by scripts are unknown there."
       other: "No cookies seen without JavaScript, but {count} pages did not load with JavaScript. Cookies and storage set by scripts are unknown there."
-    js_failed: "{page}: load with JavaScript failed ({error})"
   privacy/google-consent-mode:
     no_requests: "No Google measurement or ads tag sent a request before consent."
     request: "{request} on {page}, gcs={gcs}"
@@ -778,7 +777,6 @@ messages:
     incomplete:
       one: "Only the site's own servers were contacted without JavaScript, but {count} page did not load with JavaScript. Requests made by scripts are unknown there."
       other: "Only the site's own servers were contacted without JavaScript, but {count} pages did not load with JavaScript. Requests made by scripts are unknown there."
-    js_failed: "{page}: load with JavaScript failed ({error})"
   privacy/vendors-in-privacy-policy:
     no_services: "The site uses no third-party services before consent."
     missing:
@@ -1264,30 +1262,6 @@ messages:
       one: "{count} lockfile or package config could not be read; its sources were not looked at."
       other: "{count} lockfiles or package configs could not be read; their sources were not looked at."
     nothing: "No lockfiles, manifests or package manager configs."
-  legal/licenses:
-    commons_clause: 'Project: {project}. GPL-3.0 § 7 lets recipients remove "further restrictions", so the Commons Clause may not hold.'
-    restricted: "{name}@{version}: {license}. Restricts use, often commercial use."
-    agpl: "{name}@{version}: {license}. AGPL also applies when you only offer the software over a network."
-    gpl: "{name}@{version}: {license}. If you ship it (app, library, browser bundle), the whole work must be under the GPL{not}."
-    not_project: ", not {project}"
-    no_project_license: "The project has no license: all rights reserved. Matters once others should use the code."
-    unknown:
-      one: "{count} production dependency without a license in the lockfile: {names}"
-      other: "{count} production dependencies without a license in the lockfile: {names}"
-    questions:
-      one: "{count} license question to clear."
-      other: "{count} license questions to clear."
-    unknown_licenses: "No conflicts found{with}, but some licenses are unknown."
-    with_project: " with {project}"
-    no_conflicts: "No conflicts with {project}{counted}."
-    counted:
-      one: " in {count} licensed component"
-      other: " in {count} licensed components"
-    unchecked:
-      one: "{count} production dependency not checked: lockfiles of {ecosystems} name no licenses."
-      other: "{count} production dependencies not checked: lockfiles of {ecosystems} name no licenses."
-    no_components: "No locked dependencies whose licenses could be compared."
-    no_licenses: "No lockfile names licenses ({ecosystems}), so nothing was compared."
   legal/project-license:
     none: "The project has no license: all rights reserved, nobody else may use the code. Matters once others should use the code."
     not_spdx: "{license} is not an SPDX expression, so tools and users cannot read it."
@@ -1668,7 +1642,6 @@ messages:
     unread:
       one: "No template data on the live legal pages; {count} legal text in the repository was too large to read or only a Git LFS pointer."
       other: "No template data on the live legal pages; {count} legal texts in the repository were too large to read or only Git LFS pointers."
-    unread_file: "Not read: too large or only a Git LFS pointer."
     none:
       one: "No template data on the {count} legal page read, nor in the repository's legal texts."
       other: "No template data on the {count} legal pages read, nor in the repository's legal texts."
@@ -1748,7 +1721,6 @@ messages:
     start_command: "Starts a development server: {command}"
     start_script: "npm start runs a development server: {command}"
     setting: "Debug mode on: {setting}"
-    unread_file: "Not read: too large or only a Git LFS pointer."
     more:
       one: "and {count} more"
       other: "and {count} more"

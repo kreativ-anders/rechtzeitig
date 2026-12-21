@@ -1,4 +1,4 @@
-import { capped, defineCheck, info, loaded, msg, pageLinks, pass, skip, startLinks, warn, type Finding, type Page, type ScanContext } from "../../../src/sdk.ts";
+import { capped, defineCheck, info, loaded, msg, pass, skip, startLinks, warn, type Finding, type Page, type ScanContext } from "../../../src/sdk.ts";
 
 // schema.org review markup in JSON-LD or microdata of the served document.
 const MARKUP = /["']@type["']\s*:\s*["'](?:AggregateRating|Review)["']|itemtype=["']https?:\/\/schema\.org\/(?:AggregateRating|Review)["']/;

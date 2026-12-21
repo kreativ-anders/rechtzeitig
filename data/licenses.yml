@@ -2,7 +2,7 @@
 # Each category maps a family name to a pattern, matched case-insensitively against one license id of an
 # SPDX expression (the part before WITH). The categories are tried in the order below; the first match wins.
 # A valid SPDX id (data/spdx.yml) that matches none is "other", anything else "unknown".
-# The family name picks the explanation in lang/*.yml (messages.common.family_<name>).
+# The family name picks the explanation in lang/en.yml: a message key of the license check that reports it.
 # Changing a pattern changes results: mention licenses.yml in the commit message.
 
 # Not open source: the license limits who may use it or how (production, competing services, commercial use).
