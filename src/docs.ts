@@ -10,7 +10,7 @@ import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { SEVERITIES, reviewProblems, switchSpec, type Switch } from "./rules.ts";
 import { loadChecks, moduleOf, scopeOf, type LoadedCheck, type Scope } from "./runner.ts";
-import { CATEGORIES, NEEDS_EXPIRY, SUPPRESSIONS_FILE, SUPPRESSIONS_RULE } from "./suppress.ts";
+import { CATEGORIES, HOST_RULES, NEEDS_EXPIRY, SUPPRESSIONS_FILE, SUPPRESSIONS_RULE } from "./suppress.ts";
 import { loadYaml, threshold } from "./data.ts";
 import { WIKI, groupPage } from "./wiki.ts";
 import { reportSchema } from "./report-json.ts";
@@ -149,8 +149,15 @@ export function suppressionsSchema(checks: LoadedCheck[]): string {
             },
             reason: { description: "Why the rule does not apply or the risk is accepted. Shown in the report.", type: "string", minLength: limits.min_reason_chars },
             expires: { description: `Last day the entry applies (YYYY-MM-DD), at most ${limits.max_expiry_days} days ahead. Required for ${NEEDS_EXPIRY.join(", ")}.`, type: "string", format: "date", pattern: "^\\d{4}-\\d{2}-\\d{2}$" },
+            hosts: {
+              description: `Limits the entry to findings about these domains and their subdomains; another host opens the rule again. Only for ${HOST_RULES.join(", ")}.`,
+              type: "array", minItems: 1, items: { type: "string" },
+            },
           },
-          allOf: NEEDS_EXPIRY.map((c) => ({ if: { properties: { category: { const: c } } }, then: { required: ["expires"] } })),
+          allOf: [
+            ...NEEDS_EXPIRY.map((c) => ({ if: { properties: { category: { const: c } } }, then: { required: ["expires"] } })),
+            { if: { required: ["hosts"] }, then: { properties: { rule: { enum: [...HOST_RULES] } } } },
+          ],
         },
       },
     },

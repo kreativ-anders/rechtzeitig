@@ -175,6 +175,9 @@ text:
     - '\baufsichtsbehoerde\b'
   withdraw_consent:
     - '\bwiderruf'
+  # Processing based on consent, Art. 6(1)(a) GDPR: "Art. 6 Abs. 1 S. 1 lit. a", "Artikel 6 Absatz 1 Buchstabe a", "Art. 6 (1) a".
+  consent_basis:
+    - '\bart(ikel|\.)? ?6 ?(abs(atz|\.)? ?1|\(1\))( ?(s\.?|satz) ?1)?,? ?(lit\.?|buchst(abe|\.))? ?\(?a\b'
   # Art. 13(1)(f) GDPR: transfers outside the EU/EEA.
   third_country:
     - '\bdrittland'

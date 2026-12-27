@@ -10,7 +10,7 @@ import { isMap, isScalar, isSeq, LineCounter, parseDocument } from "yaml";
 import { loadYaml, threshold } from "./data.ts";
 import { DAY } from "./deadline.ts";
 import { readRegularFile } from "./repo/scan.ts";
-import { oneLine } from "./text.ts";
+import { hostIn, isRegistrable, oneLine } from "./text.ts";
 import type { Outcome, OutcomeStatus } from "./runner.ts";
 import type { Params } from "./sdk.ts";
 
@@ -26,14 +26,17 @@ export const CATEGORIES = ["not-applicable", "false-positive", "accepted-risk"] 
 export type Category = (typeof CATEGORIES)[number];
 /** Categories that need `expires`: an accepted risk is looked at again. */
 export const NEEDS_EXPIRY: readonly Category[] = ["accepted-risk"];
-const FIELDS = ["rule", "category", "reason", "expires"] as const;
+const FIELDS = ["rule", "category", "reason", "expires", "hosts"] as const;
 const TOP = ["suppress"] as const;
 
 const LIMITS = threshold<{ min_reason_chars: number; max_expiry_days: number }>("quality/suppressions");
 const MAX_FILE_BYTES = threshold<{ max_file_bytes: number }>("repo").max_file_bytes;
 /** Letters and digits only, lower case: "N/A" and "n.a." are the same placeholder. */
 const normalized = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-const PLACEHOLDERS = new Set(loadYaml<{ placeholders: string[] }>("data/suppressions.yml").placeholders.map(normalized));
+const DATA = loadYaml<{ placeholders: string[]; host_rules: string[] }>("data/suppressions.yml");
+const PLACEHOLDERS = new Set(DATA.placeholders.map(normalized));
+/** Rules whose findings name hosts (`Finding.hosts`); only their entries take `hosts`. */
+export const HOST_RULES: readonly string[] = DATA.host_rules;
 
 export interface Suppression {
   rule: string;
@@ -41,6 +44,8 @@ export interface Suppression {
   reason: string;
   /** Last day the entry applies, YYYY-MM-DD. */
   expires?: string;
+  /** Domains the entry is limited to, each with its subdomains: it applies only while every finding is about them. */
+  hosts?: string[];
   /** Line of the entry in the file. */
   line: number;
 }
@@ -78,6 +83,13 @@ export function ruleIds(): Set<string> {
 const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 /** A real calendar day as YYYY-MM-DD: 2027-02-30 is not one. */
 const isDay = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s)) && isoDay(new Date(s)) === s;
+
+/** The domains of a `hosts` field, lower case; undefined when it is no list of domains. */
+function domains(node: unknown): string[] | undefined {
+  if (!isSeq(node) || !node.items.length) return undefined;
+  const hosts = node.items.map((i) => (isScalar(i) && typeof i.value === "string" ? i.value.trim().toLowerCase() : ""));
+  return hosts.every(isRegistrable) ? hosts : undefined;
+}
 
 /**
  * Reads the file in `root` (the scanned repository). Undefined when there is none. Like every repository file it is
@@ -135,7 +147,7 @@ export function parseSuppressions(text: string, today = new Date(), known = rule
       const node = item.get(name, true);
       return { value: isScalar(node) ? node.value : node === undefined ? undefined : node, line: lineAt(node) ?? line };
     };
-    const [rule, category, reason, expires] = FIELDS.map(field);
+    const [rule, category, reason, expires, hosts] = FIELDS.map(field);
     const id = typeof rule.value === "string" ? rule.value.trim() : "";
     const shown = oneLine(id || "?");
     if (!id) own.push({ line: rule.line, key: "missing_rule" });
@@ -165,20 +177,31 @@ export function parseSuppressions(text: string, today = new Date(), known = rule
       else if (ahead > LIMITS.max_expiry_days) own.push({ line: expires.line, key: "too_far", params: { rule: shown, date: until, max: LIMITS.max_expiry_days } });
     }
 
+    const only = domains(hosts.value);
+    if (item.has("hosts")) {
+      if (known.has(id) && !HOST_RULES.includes(id)) own.push({ line: hosts.line, key: "no_hosts", params: { rule: shown, allowed: HOST_RULES.join(", ") } });
+      else if (!only) own.push({ line: hosts.line, key: "bad_hosts", params: { rule: shown } });
+    }
+
     if (id && !seen.has(id)) seen.set(id, line);
     if (own.length) {
       problems.push(...own);
       continue;
     }
-    entries.push({ rule: id, category: cat as Category, reason: why, ...(until && { expires: until }), line });
+    entries.push({ rule: id, category: cat as Category, reason: why, ...(until && { expires: until }), ...(only && { hosts: only }), line });
   }
   // In the order of the file, so the report reads top to bottom.
   return { entries, problems: problems.sort((a, b) => (a.line ?? 0) - (b.line ?? 0)) };
 }
 
+/** true when every finding of the outcome names hosts, all of them in `domains`. */
+const onlyAbout = (domains: string[], o: Outcome) =>
+  o.details.length > 0 && o.details.every((d) => typeof d !== "string" && !!d.hosts?.length && d.hosts.every((h) => domains.some((domain) => hostIn(h, domain))));
+
 /**
  * Turns the outcomes of suppressed rules into "suppressed", keeping their message, details and the status they
- * would have. A rule that did not run (skip) stays a skip: there is nothing to hide.
+ * would have. A rule that did not run (skip) stays a skip: there is nothing to hide. An entry with `hosts` leaves its
+ * rule open as soon as one finding is about another host or about none, so a new service is always reported.
  */
 export function applySuppressions(outcomes: Outcome[], s?: Pick<Suppressions, "file" | "entries">): Outcome[] {
   if (!s?.entries.length) return outcomes;
@@ -186,6 +209,7 @@ export function applySuppressions(outcomes: Outcome[], s?: Pick<Suppressions, "f
   return outcomes.map((o) => {
     const entry = byRule.get(o.rule.id);
     if (!entry || o.status === "skip" || o.status === "suppressed") return o;
+    if (entry.hosts && !onlyAbout(entry.hosts, o)) return o;
     return { ...o, status: "suppressed", suppression: { ...entry, file: s.file, status: o.status } };
   });
 }

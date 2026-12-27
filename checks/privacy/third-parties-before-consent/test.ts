@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fakePage, runCheck, runFake } from "../../../test/helpers.ts";
+import { failedJsPage, fakeLink, fakePage, runCheck, runFake, runSite } from "../../../test/helpers.ts";
 import { emptySnapshot } from "../../../src/capture.ts";
 import type { Page, Snapshot } from "../../../src/sdk.ts";
 
@@ -57,4 +57,47 @@ test("a request to another registration under co.za counts as third party", asyn
   const result = await runFake(here, start.js, { url: start.url, start, pages: [start] });
   assert.equal(result.status, "warn");
   assert.match(result.message, /tracker\.co\.za/);
+});
+
+// Start page linking a privacy policy with the given text, loading from the given URLs.
+const site = (text: string, ...urls: string[]) => runSite(here, {
+  "/": { links: [fakeLink("Datenschutz", "https://example.de/datenschutz", "footer")], requests: urls.map((url) => ({ url, host: new URL(url).hostname, type: "script" })) },
+  "/datenschutz": { text },
+});
+const PIRSCH = "https://api.pirsch.io/pa.js";
+
+test("analytics without cookies from the EEA is a note once the privacy policy names it", async () => {
+  const result = await site("Wir nutzen Pirsch Analytics.", PIRSCH);
+  assert.equal(result.status, "info");
+  assert.match(result.message, /Pirsch/);
+  assert.equal(result.details.length, 1);
+});
+
+test("it still warns when the policy does not name it, or when there is no policy", async () => {
+  assert.equal((await site("Datenschutzerklärung", PIRSCH)).status, "warn");
+  const requests = [{ url: PIRSCH, host: "api.pirsch.io", type: "script" }];
+  assert.equal((await runFake(here, { requests })).status, "warn");
+});
+
+test("other services keep their status next to it, and the message names only them", async () => {
+  const cdn = await site("Wir nutzen Pirsch und jsDelivr.", PIRSCH, "https://cdn.jsdelivr.net/npm/x.js");
+  assert.equal(cdn.status, "warn");
+  assert.match(cdn.message, /jsDelivr/);
+  assert.doesNotMatch(cdn.message, /Pirsch/);
+  assert.equal(cdn.details.length, 2);
+  assert.equal((await site("Wir nutzen Pirsch.", PIRSCH, "https://www.google-analytics.com/g/collect")).status, "fail");
+});
+
+test("a page that did not load with JavaScript stays a warning next to a service, and is listed", async () => {
+  const start = fakePage("https://example.de/", {
+    links: [fakeLink("Datenschutz", "https://example.de/datenschutz")], requests: [{ url: PIRSCH, host: "api.pirsch.io", type: "script" }],
+  });
+  const policy = fakePage("https://example.de/datenschutz", { text: "Wir nutzen Pirsch." });
+  const result = await runFake(here, start.js, { start, pages: [start, policy, failedJsPage("https://example.de/blog")] });
+  assert.equal(result.status, "warn");
+  assert.deepEqual(result.raw.details?.map((d) => d.key), ["service", "js_failed"]);
+});
+
+test("each service names its hosts, for suppressions of single hosts", async () => {
+  assert.deepEqual((await site("", PIRSCH)).raw.details?.map((d) => d.hosts), [["api.pirsch.io"]]);
 });

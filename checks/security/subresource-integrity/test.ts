@@ -51,3 +51,8 @@ test("reads the HTML of a page whose JavaScript load failed", async () => {
   const result = rendered(here, await check.run(fakeContext(start.js, { start, pages: [start, blog] })));
   assert.equal(result.status, "warn");
 });
+
+test("each finding names its host, for suppressions of single hosts", async () => {
+  const result = await runFake(here, { subresources: [file("https://js.stripe.com/v3/"), file("https://cdn.example.com/lib.js")] });
+  assert.deepEqual(result.raw.details?.map((d) => d.hosts), [["js.stripe.com"], ["cdn.example.com"], ["js.stripe.com"]]);
+});

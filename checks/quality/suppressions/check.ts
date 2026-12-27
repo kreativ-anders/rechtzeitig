@@ -11,7 +11,8 @@ export default defineRepoCheck({
       return fail(msg("invalid", { count: s.problems.length, file }), s.problems.map((p) => ({ file, ...(p.line && { line: p.line }), key: p.key, params: p.params })));
     }
     const entries = s.entries.map((e) => ({
-      file, line: e.line, key: e.expires ? "entry_until" : "entry", params: { rule: e.rule, category: e.category, ...(e.expires && { date: e.expires }) },
+      file, line: e.line, key: `entry${e.hosts ? "_hosts" : ""}${e.expires ? "_until" : ""}`,
+      params: { rule: e.rule, category: e.category, ...(e.hosts && { hosts: e.hosts.join(", ") }), ...(e.expires && { date: e.expires }) },
     }));
     return pass(msg("valid", { count: s.entries.length, file }), entries);
   },

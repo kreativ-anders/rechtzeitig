@@ -1,8 +1,8 @@
-import { legalLinkPatterns, matchLinks, patternsFor, type Language } from "./lang.ts";
+import { legalLinkPatterns, matchLinks, packOfText, patternsFor, type Language } from "./lang.ts";
 import type { Registry } from "./registry.ts";
 import { escapeRegExp, isWebUrl, normalize, siteOf, withoutHash } from "./text.ts";
 import type { CrawlData } from "./crawl.ts";
-import { LEGAL_CONCEPTS, loaded, pageLinks, unique, type Link, type Page, type ScanContext, type Snapshot } from "./sdk.ts";
+import { LEGAL_CONCEPTS, LEGAL_TEXTS, loaded, pageLinks, unique, type Link, type Page, type ScanContext, type Snapshot } from "./sdk.ts";
 
 export interface ContextOptions {
   languages: string[];
@@ -48,9 +48,9 @@ export function createContext(data: CrawlData, lang: Language, registry: Registr
     page,
     links: (concept, from) => conceptLinks(lang, concept, Array.isArray(from) ? from : from.links),
     says: (concept, text) => {
-      const group = lang.text[concept] ? "text" : "links";
       const t = normalize(text);
-      return patternsFor(lang, group, concept).some((re) => re.test(t));
+      const pack = LEGAL_TEXTS.includes(concept) ? packOfText(t, LEGAL_TEXTS, lang) : lang;
+      return patternsFor(pack, pack.text[concept] ? "text" : "links", concept).some((re) => re.test(t));
     },
     matches: (concept, text) => {
       const group = lang.text[concept] ? "text" : "links";

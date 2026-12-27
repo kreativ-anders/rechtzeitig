@@ -90,6 +90,13 @@ export function siteOf(host: string): string {
   return keep > labels.length ? labels.join(".") : labels.slice(-keep).join(".");
 }
 
+/** true for a domain someone can register, or a host below one: no public suffix ("co.uk"), IP address, single label, URL or wildcard. */
+export function isRegistrable(host: string): boolean {
+  if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(host) || /^[\d.]+$/.test(host)) return false;
+  const labels = host.split(".");
+  return suffixLength(labels) < labels.length;
+}
+
 /** `s` with every character that has a meaning in a regular expression escaped, to match it literally. */
 export const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 

@@ -47,3 +47,15 @@ test("fails for a file that is not valid YAML", async () => {
   assert.equal(result.status, "fail");
   assert.equal(result.raw.details?.[0].key, "unreadable");
 });
+
+test("lists the hosts of an entry that is limited to them", async () => {
+  const result = await runRepoCheck(here, config(`suppress:
+  - rule: SEC-HDR-003
+    category: accepted-risk
+    reason: "Pirsch changes its script under the same URL"
+    expires: ${day(30)}
+    hosts: [pirsch.io]
+`));
+  assert.equal(result.status, "pass");
+  assert.match(result.details[0], /SEC-HDR-003 turned off for pirsch\.io only/);
+});

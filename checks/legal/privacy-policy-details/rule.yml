@@ -3,7 +3,7 @@ id: LEG-EU-DSE-002
 severity: medium
 title: "Privacy policy covers the required topics"
 legal_basis: "Art. 13 GDPR"
-how: "Searches the privacy policy (linked from the start page or its hreflang version in the scan language) for 11 topics (`controller`, `storage_period`, `right_*` ... in `lang/*.yml`)."
+how: "Searches the privacy policy (linked from the start page or its hreflang version in the scan language) for up to 11 topics (`controller`, `storage_period`, `right_*` ... in `lang/*.yml`), in the language the policy is written in; withdrawing consent counts only when the start page shows a consent banner or platform (`data/third-parties.yml`) or the policy names Art. 6(1)(a) GDPR."
 fix_hint: "Add the missing topics: controller, legal basis, storage period, data subject rights, right to complain."
 meta:
   last_reviewed: "2026-11-03"

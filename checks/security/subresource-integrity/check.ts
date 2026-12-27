@@ -22,8 +22,9 @@ export default defineCheck({
     const note: Finding[] = unique(missing.filter((s) => moving(new URL(s.url).hostname)), (s) => new URL(s.url).hostname).map((s) => ({
       key: "moving",
       params: { host: new URL(s.url).hostname },
+      hosts: [new URL(s.url).hostname],
     }));
-    const details: Finding[] = capped(missing.map((s) => ({ key: s.type, params: { url: s.url } })));
+    const details: Finding[] = capped(missing.map((s) => ({ key: s.type, params: { url: s.url }, hosts: [new URL(s.url).hostname] })));
     return warn(msg("unsigned", { count: missing.length, total: files.length }), [...details, ...note]);
   },
 });
