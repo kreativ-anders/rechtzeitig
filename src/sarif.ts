@@ -30,8 +30,11 @@ const location = (uri: string, line?: number) => ({
   physicalLocation: { artifactLocation: { uri, uriBaseId: "%SRCROOT%" }, region: { startLine: line && line > 0 ? line : 1 } },
 });
 
-/** The status that sets the level: for a suppressed rule the one it would have without its entry. */
-const levelOf = (o: Outcome) => LEVEL[o.suppression?.status ?? o.status];
+/**
+ * Undefined leaves the outcome out. That includes suppressed rules: GitHub shows results with SARIF `suppressions` as
+ * open alerts and closes an alert only when its result is gone. Reason and expiry stay in the report.
+ */
+const levelOf = (o: Outcome) => LEVEL[o.status];
 
 export function toSarif(r: Report, { base = "", anchor }: SarifOptions = {}): object {
   const open = r.outcomes.filter((o) => levelOf(o));
@@ -58,11 +61,6 @@ export function toSarif(r: Report, { base = "", anchor }: SarifOptions = {}): ob
 
 function results(o: Outcome, r: Report, base: string, anchor?: string) {
   const level = levelOf(o)!;
-  // A rule turned off in .github/rechtzeitig.yml keeps its results, marked as suppressed with the reason (SARIF 2.1.0 § 3.35).
-  const s = o.suppression;
-  const suppressions = s
-    ? { suppressions: [{ kind: "external", status: "accepted", justification: oneLine(`${s.category}: ${s.reason}`), location: location(base ? `${base}/${s.file}` : s.file, s.line) }] }
-    : {};
   const message = oneLine(say(o));
   const texts = where(o).map((t) => oneLine(t));
   // The fingerprint leaves out the line, so an alert stays the same alert when code moves (src/fingerprint.ts).
@@ -74,7 +72,6 @@ function results(o: Outcome, r: Report, base: string, anchor?: string) {
       message: { text: `${message}\n${text}` },
       locations: [location(uriOf(d.file!, base), d.line)],
       partialFingerprints: { "rechtzeitig/v1": print },
-      ...suppressions,
     };
   });
   if (fileResults.length) return fileResults;
@@ -84,6 +81,5 @@ function results(o: Outcome, r: Report, base: string, anchor?: string) {
     message: { text: [r.web ? `${message} (${oneLine(r.web.url)})` : message, ...texts.map((t) => `- ${t}`)].join("\n") },
     ...(anchor ? { locations: [location(anchor)] } : {}),
     partialFingerprints: { "rechtzeitig/v1": hash(o.rule.id, o.id, r.web?.url) },
-    ...suppressions,
   }];
 }
