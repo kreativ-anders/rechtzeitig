@@ -20,7 +20,8 @@ rules:
   accessibility/aria-attributes: [aria-valid-attr, aria-valid-attr-value]
   # WCAG 1.4.3 Contrast (minimum)
   accessibility/contrast: [color-contrast]
-  # WCAG 2.5.3 Label in name. axe-core calls the rule experimental, but it maps to one criterion and leaves symbols out.
+  # WCAG 2.5.3 Label in name. axe-core calls the rule experimental, but it maps to one criterion and leaves
+  # symbols out; src/capture.ts (`sameName`) drops hits that differ only in soft hyphens and spaces.
   accessibility/label-in-name: [label-content-name-mismatch]
   # No WCAG criterion: WAI-ARIA and HTML best practices (landmarks, dialog names, live regions, aria-hidden)
   accessibility/best-practices:

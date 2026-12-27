@@ -20,6 +20,17 @@ test("no finding when the name contains the visible text, or there is only a sym
   assert.equal((await run('<a href="/">Start<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">seite</span></a>')).status, "pass");
 });
 
+test("soft hyphens and line breaks between blocks make no difference", async () => {
+  assert.equal((await run('<a href="/" aria-label="Datenschutzerklärung">Datenschutz&shy;erklärung</a>')).status, "pass");
+  assert.equal((await run('<a href="/" aria-label="Preis 10 Euro"><div>Preis</div><div>10 Euro</div></a>')).status, "pass");
+  assert.equal((await run('<a href="/" aria-label="Zum Angebot"><div>Preis</div><div>10 Euro</div></a>')).status, "warn");
+});
+
+test("only whole words count: DE is not said in Deutsch", async () => {
+  assert.equal((await run('<a href="/" aria-label="Deutsch">DE</a>')).status, "warn");
+  assert.equal((await run('<a href="/" aria-label="Schuhe, Preis 10 Euro, in den Shop"><div>Preis</div><div>10&nbsp;Euro</div></a>')).status, "pass");
+});
+
 test("skips when axe-core did not run", async () => {
   assert.equal((await runFake(here)).status, "skip");
 });

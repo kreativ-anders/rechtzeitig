@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { runFake } from "../../../test/helpers.ts";
+import { rendered, runFake, siteFromFiles } from "../../../test/helpers.ts";
+import check from "./check.ts";
 
 const here = import.meta.dirname;
 const csp = (header?: string, meta?: string) => runFake(here, {
@@ -32,7 +33,7 @@ test("browsers ignore unsafe-inline next to a nonce, a hash or strict-dynamic, a
 });
 
 test("warns for sources that allow any host", async () => {
-  for (const s of ["*", "https:", "http:", "data:"]) assert.deepEqual(await keys(`script-src 'self' ${s}`), ["any_host"], s);
+  for (const s of ["*", "https:", "http:", "https://*", "*:*", "*:443", "https://*:443"]) assert.deepEqual(await keys(`script-src 'self' ${s}`), ["any_host"], s);
 });
 
 test("warns for a policy that does not limit scripts at all", async () => {
@@ -47,4 +48,25 @@ test("several policies all apply: one strict policy is enough", async () => {
 
 test("the first directive of a name counts, as in browsers", async () => {
   assert.deepEqual(await keys("script-src 'self'; script-src 'unsafe-inline'"), []);
+});
+
+test("an empty or broken nonce or hash does not switch unsafe-inline off", async () => {
+  for (const s of ["'nonce-'", "'sha256-'", "'nonce-{{nonce}}'"]) assert.deepEqual(await keys(`script-src 'self' 'unsafe-inline' ${s}`), ["inline"], s);
+});
+
+test("script-src-elem alone leaves event handlers open", async () => {
+  assert.deepEqual(await keys("script-src-elem 'self'"), ["inline"]);
+  assert.deepEqual(await keys("script-src-elem 'self'; script-src-attr 'none'"), []);
+});
+
+test("data: lets a script stand in the URL itself, and *.example.com is a chosen host", async () => {
+  assert.deepEqual(await keys("script-src 'self' data:"), ["data"]);
+  assert.deepEqual(await keys("script-src https://*.example.com"), []);
+});
+
+test("every policy in the head counts, one in the body does not", async () => {
+  const meta = (p: string) => `<meta http-equiv="Content-Security-Policy" content="${p}">`;
+  const page = async (head: string, body = "") => rendered(here, await check.run(await siteFromFiles({ "index.html": `<!doctype html><html lang="de"><head><title>T</title>${head}</head><body><p>x</p>${body}</body></html>` })));
+  assert.equal((await page(meta("script-src 'unsafe-inline'") + meta("script-src 'self'"))).status, "pass");
+  assert.equal((await page("", meta("script-src 'self'"))).status, "skip");
 });

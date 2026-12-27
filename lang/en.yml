@@ -860,7 +860,8 @@ messages:
   security/csp-scripts:
     no_policy: "The start page sends no Content-Security-Policy."
     weak: "The Content-Security-Policy does not stop injected scripts."
-    inline: "script-src allows 'unsafe-inline': an injected script in the HTML runs."
+    inline: "Inline scripts or event handlers are allowed ('unsafe-inline', or no script-src): an injected one in the HTML runs."
+    data: "script-src allows data: URLs, which can hold a whole script."
     any_host: "script-src allows scripts from any host."
     no_limit: "The policy has neither script-src nor default-src, so scripts are not limited."
     limited: "The Content-Security-Policy limits which scripts run."
@@ -1009,11 +1010,11 @@ messages:
       other: "and {count} more elements"
   accessibility/label-in-name:
     none:
-      one: "axe-core found no button, link or field whose name lacks its visible text on {count} page."
-      other: "axe-core found no button, link or field whose name lacks its visible text on {count} pages."
+      one: "axe-core found no button or link whose name lacks its visible text on {count} page."
+      other: "axe-core found no button or link whose name lacks its visible text on {count} pages."
     found:
-      one: "{count} button, link or field whose name lacks its visible text (axe-core)."
-      other: "{count} buttons, links or fields whose names lack their visible text (axe-core)."
+      one: "{count} button or link whose name lacks its visible text (axe-core)."
+      other: "{count} buttons or links whose names lack their visible text (axe-core)."
     node: "{page}: {target} ({rule})"
     more:
       one: "and {count} more element"

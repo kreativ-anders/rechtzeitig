@@ -61,3 +61,27 @@ test("no pass when the dark scheme could not be tested", async () => {
   assert.equal(result.status, "warn");
   assert.deepEqual(keys(result), ["axe_dark_error"]);
 });
+
+test("the browser's own dark background counts when the page sets none", async () => {
+  assert.equal((await run(":root{color-scheme:light dark}@media (prefers-color-scheme:dark){.a{color:#eee}}")).status, "pass");
+  assert.deepEqual(keys(await run(":root{color-scheme:light dark}@media (prefers-color-scheme:dark){.a{color:#333}}")), ["node_dark"]);
+});
+
+test("more failures than are listed are still counted once", async () => {
+  const body = Array.from({ length: 30 }, (_, i) => `<p id="p${i}">Text</p>`).join("");
+  const result = await run(`${LIGHT}p{color:#ccc}@media (prefers-color-scheme:dark){body{background:#111;color:#eee}p{color:#333}}`, body);
+  assert.equal(result.raw.message.params?.count, 30);
+  assert.ok(!keys(result)?.includes("node_dark"));
+});
+
+test("a page that changes by itself has no dark color scheme", async () => {
+  // Turns the text pale between the two readings, whatever the color scheme.
+  const script = "<script>const g=document.getAnimations.bind(document);document.getAnimations=()=>{document.querySelector('.a').style.color='#ccc';return g()}</script>";
+  const dark = (keys(await run(LIGHT, undefined, script)) ?? []).filter((k) => k === "node_dark");
+  assert.deepEqual(dark, []);
+});
+
+test("dark colors inside a web component are tested", async () => {
+  const script = "<script>customElements.define('x-a',class extends HTMLElement{constructor(){super();this.attachShadow({mode:'open'}).innerHTML='<style>p{background:#fff;color:#111}@media (prefers-color-scheme:dark){p{background:#111;color:#333}}</style><p>Text</p>'}})</script>";
+  assert.deepEqual(keys(await run(LIGHT, "<x-a></x-a>", script)), ["node_dark"]);
+});

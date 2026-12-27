@@ -3,7 +3,7 @@ id: A11Y-NAME-002
 severity: low
 title: "Names of buttons and links contain their visible text"
 legal_basis: "BFSG with § 3 BFSGV; EN 301 549 V3.2.1 clause 9.2.5.3 (WCAG 2.1 success criterion 2.5.3)"
-how: "Runs the axe-core rules listed for `accessibility/label-in-name` in `data/accessibility.yml` on every visited own page with JavaScript on, inside the browser and without sending anything, and lists buttons, links and fields whose accessible name (such as an aria-label) does not contain the text they show, with page and CSS selector; symbols without words are left out; it only warns, since the BFSG does not apply to every site; warns instead of no finding when axe-core gave no result on one of these pages, naming the page and the reason (timeout or error)."
+how: "Runs the axe-core rules listed for `accessibility/label-in-name` in `data/accessibility.yml` on every visited own page with JavaScript on, inside the browser and without sending anything, and lists buttons and links whose accessible name (such as an aria-label) does not contain the text they show, with page and CSS selector; symbols without words, soft hyphens and line breaks make no finding; it only warns, since the BFSG does not apply to every site; warns instead of no finding when axe-core gave no result on one of these pages, naming the page and the reason (timeout or error)."
 fix_hint: "Remove the aria-label, or let it start with the visible text: people who control the page by voice say what they see. Required by the BFSG for e-commerce services to consumers since 28 June 2025, except for microenterprises; useful for every visitor."
 meta:
   last_reviewed: "2026-12-27"

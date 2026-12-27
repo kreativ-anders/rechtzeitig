@@ -54,6 +54,8 @@ accessibility/reflow:
   height: 800
   # Pixels a page may scroll sideways without a finding: rounding and borders.
   tolerance_px: 5
+  # A page that is too wide is measured again after this time: scripts often adapt with a delay.
+  wait_ms: 500
 
 accessibility/best-practices:
   # Warn for a page with more live regions than this: announcements of several regions can interrupt

@@ -3,7 +3,7 @@ id: A11Y-REFLOW-001
 severity: low
 title: "Pages fit a narrow window without scrolling sideways"
 legal_basis: "BFSG with § 3 BFSGV; EN 301 549 V3.2.1 clause 9.1.4.10 (WCAG 2.1 success criterion 1.4.10)"
-how: "Narrows the window of every visited own page to 320 CSS pixels with JavaScript on (`accessibility/reflow` in `data/thresholds.yml`), the same as 400 % zoom in a window of 1280 pixels, and lists pages that then scroll sideways, with the elements that are too wide; tables, images, videos and frames may be wider, and so may content that scrolls in its own box; it only warns, since the BFSG does not apply to every site; warns instead of no finding when a page gave no result."
+how: "Narrows the window of every visited own page to 320 CSS pixels with JavaScript on (`accessibility/reflow` in `data/thresholds.yml`), the same as 400 % zoom in a window of 1280 pixels, and lists pages that then scroll sideways, with the elements that are too wide; tables, images, videos, frames and preformatted code may be wider, and so may content that scrolls in its own box; content that the page cuts off (overflow-x: hidden) is not detected; it only warns, since the BFSG does not apply to every site; warns instead of no finding when a page gave no result."
 fix_hint: "Let the named elements wrap or shrink: max-width: 100% instead of a fixed width, flex-wrap, overflow-wrap: anywhere for long words, overflow-x: auto for code. Required by the BFSG for e-commerce services to consumers since 28 June 2025, except for microenterprises; useful for every visitor."
 meta:
   last_reviewed: "2026-12-27"

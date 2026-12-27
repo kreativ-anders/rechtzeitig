@@ -1,6 +1,9 @@
 import { defineCheck, msg, pass, skip, startSnapshot, warn } from "../../../src/sdk.ts";
 
-const ANY_HOST = ["*", "https:", "http:", "data:"];
+/** Sources that match every host: "*", "https:", "https://*", "*:443". */
+const ANY_HOST = /^((https?:\/\/)?\*(:(\*|\d+))?|https?:)$/;
+/** Valid sources that switch 'unsafe-inline' off; browsers ignore an empty or broken nonce or hash. */
+const INLINE_OFF = /^'((nonce|sha(256|384|512))-[a-z0-9+/_-]+={0,2}|strict-dynamic)'$/;
 
 /** The directives of one policy, lower case. A repeated directive is ignored, as in browsers. */
 function directives(policy: string): Map<string, string[]> {
@@ -20,10 +23,14 @@ function gaps(policy: string): Set<string> | undefined {
   const attributes = d.get("script-src-attr") ?? base;
   if (!elements) return undefined;
   // A nonce, a hash or 'strict-dynamic' switches 'unsafe-inline' off; 'strict-dynamic' also ignores hosts.
-  const inline = (s?: string[]) => !!s?.includes("'unsafe-inline'") && !s.some((x) => /^'(nonce-|sha(256|384|512)-|strict-dynamic')/.test(x));
+  const inline = (s?: string[]) => !!s?.includes("'unsafe-inline'") && !s.some((x) => INLINE_OFF.test(x));
   const open = new Set<string>();
-  if (inline(elements) || inline(attributes)) open.add("inline");
-  if (!elements.includes("'strict-dynamic'") && elements.some((s) => ANY_HOST.includes(s))) open.add("any_host");
+  // Without script-src and default-src, script-src-elem alone leaves event handler attributes open.
+  if (inline(elements) || !attributes || inline(attributes)) open.add("inline");
+  if (!elements.includes("'strict-dynamic'")) {
+    if (elements.some((s) => ANY_HOST.test(s))) open.add("any_host");
+    if (elements.includes("data:")) open.add("data");
+  }
   return open;
 }
 
