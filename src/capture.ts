@@ -5,7 +5,7 @@ import { loadYaml, threshold } from "./data.ts";
 import { timeoutAfter } from "./deadline.ts";
 import { availableLanguages, loadLanguages } from "./lang.ts";
 import { errorMessage, isWebUrl, normalize } from "./text.ts";
-import { cookieKey, type Area, type Checkbox, type Form, type Image, type Link, type Request, type ServedCode, type Snapshot, type Style, type OfferText, type Subresource, type Timer, type Video } from "./sdk.ts";
+import { cookieKey, type Area, type AxeViolation, type Checkbox, type Form, type Image, type Link, type Request, type ServedCode, type Snapshot, type Style, type OfferText, type Subresource, type Timer, type Video } from "./sdk.ts";
 
 interface RawLink {
   href: string | null;
@@ -238,9 +238,9 @@ const axeScript = () => (axeSource ??= readFileSync(createRequire(import.meta.ur
  * failed ("timeout" when it ran out of time, else the error). page.evaluate is not bound by the page's CSP and loads nothing from the
  * network. The page can tamper with what axe returns, so every value is checked and capped here.
  */
-async function runAxe(page: PlaywrightPage, ms: number): Promise<Pick<Snapshot, "axe" | "axeError">> {
+async function runAxe(page: PlaywrightPage, ms: number, rules = AXE_RULES, maxTargets = AXE.max_targets): Promise<Pick<Snapshot, "axe" | "axeError">> {
   const options = {
-    runOnly: { type: "rule", values: AXE_RULES },
+    runOnly: { type: "rule", values: rules },
     resultTypes: ["violations"],
     iframes: false,
     elementRef: false,
@@ -249,7 +249,7 @@ async function runAxe(page: PlaywrightPage, ms: number): Promise<Pick<Snapshot, 
     performanceTimer: false,
   };
   const script = `(async () => {\n${axeScript()}\n;${axeConfigure()}const r = await axe.run(document, ${JSON.stringify(options)});
-    return r.violations.map((v) => ({ rule: v.id, count: v.nodes.length, targets: v.nodes.slice(0, ${AXE.max_targets}).map((n) => n.target.join(" ")) }));
+    return r.violations.map((v) => ({ rule: v.id, count: v.nodes.length, targets: v.nodes.slice(0, ${maxTargets}).map((n) => n.target.join(" ")) }));
   })()`;
   const [deadline, stop] = timeoutAfter(ms, "timeout");
   try {
@@ -261,11 +261,114 @@ async function runAxe(page: PlaywrightPage, ms: number): Promise<Pick<Snapshot, 
       .map((v) => ({
         rule: String(v.rule),
         count: Math.max(0, Math.round(v.count)),
-        targets: v.targets.slice(0, AXE.max_targets).map((t: unknown) => String(t).slice(0, 300)),
+        targets: v.targets.slice(0, maxTargets).map((t: unknown) => String(t).slice(0, 300)),
       }));
     return { axe };
   } catch (e) {
     return { axeError: errorMessage(e).slice(0, 200) };
+  } finally {
+    stop();
+  }
+}
+
+const CONTRAST = A11Y.rules["accessibility/contrast"];
+const REFLOW = threshold<{ width: number; height: number; tolerance_px: number }>("accessibility/reflow");
+
+/** Lets the page react to a new color scheme or window size, and ends its transitions, so colors and sizes are final. */
+const settle = async () => {
+  const frame = () => new Promise((done) => setTimeout(done, 50));
+  await frame();
+  for (const a of document.getAnimations()) if (a instanceof CSSTransition) a.finish();
+  await frame();
+};
+/** The colors of the page's elements as one string, to see whether the dark color scheme changes any. */
+const colors = () =>
+  Array.from(document.querySelectorAll("*")).slice(0, 3000).map((el) => {
+    const css = getComputedStyle(el);
+    return `${css.color}${css.backgroundColor}`;
+  }).join();
+
+/**
+ * Tests the contrast again in the dark color scheme when the page has one, which shows in changed colors. An element
+ * that already failed in the light one is not repeated. Leaves the page in the dark color scheme.
+ */
+async function runAxeDark(page: PlaywrightPage, ms: number, light: AxeViolation[]): Promise<Pick<Snapshot, "axe" | "axeDarkError">> {
+  const known = new Set(light.filter((v) => CONTRAST.includes(v.rule)).flatMap((v) => v.targets));
+  const test = async (): Promise<Pick<Snapshot, "axe" | "axeDarkError">> => {
+    const before = await page.evaluate(colors);
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.evaluate(settle);
+    if ((await page.evaluate(colors)) === before) return { axe: light };
+    const { axe, axeError } = await runAxe(page, ms, CONTRAST, 500);
+    if (!axe) return { axe: light, axeDarkError: axeError };
+    const dark = axe.map((v) => {
+      const targets = v.targets.filter((t) => !known.has(t));
+      return { rule: v.rule, count: v.count - (v.targets.length - targets.length), targets: targets.slice(0, AXE.max_targets), dark: true };
+    });
+    return { axe: [...light, ...dark.filter((v) => v.count > 0)] };
+  };
+  const [deadline, stop] = timeoutAfter(ms, "timeout");
+  try {
+    return await Promise.race([test(), deadline]);
+  } catch (e) {
+    return { axe: light, axeDarkError: errorMessage(e).slice(0, 200) };
+  } finally {
+    stop();
+  }
+}
+
+/**
+ * Runs in the page, in a window of `width`: how far it scrolls sideways, and the innermost elements that reach beyond
+ * the window. Tables, images and media may (WCAG 1.4.10 excepts content that needs two dimensions); when nothing else
+ * does, the overflow is 0. A page whose root clips the overflow does not scroll.
+ */
+function readReflow({ width, tolerance, max }: { width: number; tolerance: number; max: number }): { overflow: number; targets: string[] } {
+  const none = { overflow: 0, targets: [] };
+  const clips = (el: Element | null) => !!el && ["hidden", "clip"].includes(getComputedStyle(el).overflowX);
+  if (!document.body || clips(document.documentElement) || clips(document.body)) return none;
+  window.scrollTo({ left: 100_000, behavior: "instant" });
+  const overflow = Math.round(window.scrollX);
+  window.scrollTo({ left: 0, behavior: "instant" });
+  if (overflow <= tolerance) return none;
+  const TWO_DIMENSIONS = "table, img, picture, svg, canvas, video, iframe, object, embed, math";
+  // Cut off or scrolled inside a box of its own: does not widen the page.
+  const boxed = (el: Element) => {
+    for (let p: Element | null = el.parentElement; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).overflowX !== "visible") return true;
+    return false;
+  };
+  const wide = Array.from(document.body.querySelectorAll("*")).slice(0, 20_000).filter((el) => {
+    const box = el.getBoundingClientRect();
+    if (!box.width && !box.height) return false;
+    const own = getComputedStyle(el).overflowX === "visible" ? el.scrollWidth : 0;
+    return box.left + Math.max(box.width, own) > width + tolerance && getComputedStyle(el).position !== "fixed" && !boxed(el);
+  });
+  const outer = new Set<Element | null>(wide.map((el) => el.parentElement));
+  const inner = wide.filter((el) => !outer.has(el));
+  const text = inner.filter((el) => !el.closest(TWO_DIMENSIONS));
+  if (inner.length && !text.length) return none;
+  const name = (el: Element): string => (el.id ? `#${CSS.escape(el.id)}` : [el.localName, ...Array.from(el.classList).slice(0, 2).map((c) => CSS.escape(c))].join("."));
+  const selector = (el: Element): string => {
+    const path = [name(el)];
+    for (let p: Element | null = el.parentElement; p && p !== document.body && path.length < 3 && !path[0].startsWith("#"); p = p.parentElement) path.unshift(name(p));
+    return path.join(" > ");
+  };
+  return { overflow, targets: [...new Set(text.map(selector))].slice(0, max) };
+}
+
+/** Loads nothing again: narrows the window of the open page, so it must run after everything else was read. */
+async function runReflow(page: PlaywrightPage, ms: number): Promise<Pick<Snapshot, "reflow" | "reflowError">> {
+  const [deadline, stop] = timeoutAfter(ms, "timeout");
+  const test = async () => {
+    await page.setViewportSize({ width: REFLOW.width, height: REFLOW.height });
+    await page.evaluate(settle);
+    return page.evaluate(readReflow, { width: REFLOW.width, tolerance: REFLOW.tolerance_px, max: AXE.max_targets });
+  };
+  try {
+    const raw = await Promise.race([test(), deadline]);
+    if (!raw || !Number.isFinite(raw.overflow) || !Array.isArray(raw.targets)) return { reflowError: "no result" };
+    return { reflow: { overflow: raw.overflow, targets: raw.targets.slice(0, AXE.max_targets).map((t) => String(t).slice(0, 300)) } };
+  } catch (e) {
+    return { reflowError: errorMessage(e).slice(0, 200) };
   } finally {
     stop();
   }
@@ -563,6 +666,9 @@ export async function capture(context: BrowserContext, url: string, js: boolean,
     const cookies = (await context.cookies())
       .filter((c) => !before.has(cookieKey(c)))
       .map((c) => ({ name: c.name, domain: c.domain.replace(/^\./, ""), secure: c.secure, httpOnly: c.httpOnly, sameSite: c.sameSite, expires: c.expires }));
+    // Last, since both change how the page looks: the dark color scheme, then the narrow window.
+    const late = js && axe.axe ? await runAxeDark(page, Math.min(AXE.timeout_ms, timeout), axe.axe) : {};
+    const narrow = js ? await runReflow(page, Math.min(AXE.timeout_ms, timeout)) : {};
     // Bodies are read while the page is open; take() never throws.
     await Promise.all(bodies);
     return {
@@ -588,10 +694,12 @@ export async function capture(context: BrowserContext, url: string, js: boolean,
       images: dom.images,
       videos: dom.videos,
       ...axe,
+      ...late,
+      ...narrow,
     };
   };
   // page.evaluate has no timeout: a page that never yields (while (true) {}) would block the scan forever.
-  const [deadline, stop] = timeoutAfter(2 * timeout + idle + (js ? Math.min(AXE.timeout_ms, timeout) + TIMERS.wait_ms : 0), "page did not finish loading in time");
+  const [deadline, stop] = timeoutAfter(2 * timeout + idle + (js ? 3 * Math.min(AXE.timeout_ms, timeout) + TIMERS.wait_ms : 0), "page did not finish loading in time");
   try {
     return await Promise.race([load(), deadline]);
   } catch (e) {

@@ -1,0 +1,13 @@
+# Metadata of this check. Detection lives in check.ts. Schema: src/rules.ts
+id: SEC-HDR-007
+severity: low
+title: "The Content-Security-Policy limits scripts"
+legal_basis: "Art. 32 GDPR"
+how: "Reads the Content-Security-Policy of the start page (header and <meta>, which all apply together) the way browsers do and warns when it does not stop injected scripts: script-src (else default-src) allows 'unsafe-inline' without a nonce, a hash or 'strict-dynamic', allows any host (*, https:, http:, data:), or is missing; without a policy the rule is skipped, since SEC-HDR-001 reports that."
+fix_hint: "Move inline scripts into files or allow them by nonce or hash, then remove 'unsafe-inline' from script-src; name the hosts scripts come from instead of * or https:. Try the policy first with Content-Security-Policy-Report-Only."
+meta:
+  last_reviewed: "2026-12-27"
+  sources:
+  - https://eur-lex.europa.eu/eli/reg/2016/679/oj
+  - https://www.w3.org/TR/CSP3/#security-inline
+  - https://www.w3.org/TR/CSP3/#strict-dynamic-usage

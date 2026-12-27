@@ -691,6 +691,12 @@ export interface Snapshot {
   axe?: AxeViolation[];
   /** Why axe-core gave no result with JavaScript on: "timeout", else the error. */
   axeError?: string;
+  /** Why the contrast could not be tested in the page's dark color scheme (violations there are in `axe` with `dark`). */
+  axeDarkError?: string;
+  /** How far the page scrolls sideways in a window of `accessibility/reflow.width` (0: not at all), and what is too wide. JavaScript on only. */
+  reflow?: { overflow: number; targets: string[] };
+  /** Why there is no `reflow` with JavaScript on: "timeout", else the error. */
+  reflowError?: string;
 }
 
 /** One axe-core rule that failed on a page: how many elements, and the CSS selectors of the first few (data/thresholds.yml `axe.max_targets`). */
@@ -698,6 +704,8 @@ export interface AxeViolation {
   rule: string;
   count: number;
   targets: string[];
+  /** Found only in the page's dark color scheme (accessibility/contrast). */
+  dark?: boolean;
 }
 
 /** A document or script as the server sent it, from the load with JavaScript (limits: data/thresholds.yml `code`). */
@@ -957,6 +965,7 @@ export function capped(details: Finding[]): Finding[] {
  * is listed with its reason (`messages.common.axe_timeout`, `axe_error`) and turns the pass into a warn
  * (`axe_incomplete`). The check's messages need
  * `none` and `found` (with `count`), `node` (`rule`, `page`, `target`) and `more`.
+ * A violation only in the dark color scheme is a `node_dark` finding.
  * `keep` drops violations that do not count, such as a rule that only matters above a number of elements.
  */
 export function axeResult(ctx: ScanContext, rules: string[], keep: (v: AxeViolation) => boolean = () => true): Result {
@@ -970,7 +979,7 @@ export function axeResult(ctx: ScanContext, rules: string[], keep: (v: AxeViolat
   const hits = pages.flatMap((p) => (p.js.axe ?? []).filter((v) => rules.includes(v.rule) && keep(v)).map((v) => ({ ...v, page: ctx.short(p.url) })));
   if (!hits.length) return missing.length ? warn(msg("axe_incomplete", { count: missing.length }), capped(missing)) : pass(msg("none", { count: pages.length }));
   const count = hits.reduce((n, v) => n + v.count, 0);
-  const details = hits.flatMap((v) => v.targets.map((target): Finding => ({ key: "node", params: { rule: v.rule, page: v.page, target } })));
+  const details = hits.flatMap((v) => v.targets.map((target): Finding => ({ key: v.dark ? "node_dark" : "node", params: { rule: v.rule, page: v.page, target } })));
   return warn(msg("found", { count }), capped([...missing, ...details]));
 }
 

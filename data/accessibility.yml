@@ -4,7 +4,7 @@
 # Rules that map to one WCAG 2.1 success criterion (EN 301 549 clause 9.x) and rarely flag
 # something that is fine. Best practices from WAI-ARIA and HTML without a WCAG criterion go only
 # into accessibility/best-practices, which names no legal basis. Not a full axe-core run: rules
-# that need a person to judge and experimental rules stay out. Only violations count, never
+# that need a person to judge and experimental rules (but one, see below) stay out. Only violations count, never
 # axe's "incomplete". A new id here runs on the next scan; it must belong to one check below.
 
 rules:
@@ -20,6 +20,8 @@ rules:
   accessibility/aria-attributes: [aria-valid-attr, aria-valid-attr-value]
   # WCAG 1.4.3 Contrast (minimum)
   accessibility/contrast: [color-contrast]
+  # WCAG 2.5.3 Label in name. axe-core calls the rule experimental, but it maps to one criterion and leaves symbols out.
+  accessibility/label-in-name: [label-content-name-mismatch]
   # No WCAG criterion: WAI-ARIA and HTML best practices (landmarks, dialog names, live regions, aria-hidden)
   accessibility/best-practices:
     [landmark-no-duplicate-banner, landmark-no-duplicate-main, aria-dialog-name, rechtzeitig-aria-hidden-false, rechtzeitig-live-region]

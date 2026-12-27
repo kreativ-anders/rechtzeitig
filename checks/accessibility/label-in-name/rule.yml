@@ -1,0 +1,14 @@
+# Metadata of this check. Detection lives in check.ts. Schema: src/rules.ts
+id: A11Y-NAME-002
+severity: low
+title: "Names of buttons and links contain their visible text"
+legal_basis: "BFSG with § 3 BFSGV; EN 301 549 V3.2.1 clause 9.2.5.3 (WCAG 2.1 success criterion 2.5.3)"
+how: "Runs the axe-core rules listed for `accessibility/label-in-name` in `data/accessibility.yml` on every visited own page with JavaScript on, inside the browser and without sending anything, and lists buttons, links and fields whose accessible name (such as an aria-label) does not contain the text they show, with page and CSS selector; symbols without words are left out; it only warns, since the BFSG does not apply to every site; warns instead of no finding when axe-core gave no result on one of these pages, naming the page and the reason (timeout or error)."
+fix_hint: "Remove the aria-label, or let it start with the visible text: people who control the page by voice say what they see. Required by the BFSG for e-commerce services to consumers since 28 June 2025, except for microenterprises; useful for every visitor."
+meta:
+  last_reviewed: "2026-12-27"
+  sources:
+  - https://www.gesetze-im-internet.de/bfsg/
+  - https://www.gesetze-im-internet.de/bfsgv/
+  - https://www.etsi.org/deliver/etsi_en/301500_301599/301549/03.02.01_60/en_301549v030201p.pdf
+  - https://www.w3.org/WAI/WCAG21/Understanding/label-in-name.html

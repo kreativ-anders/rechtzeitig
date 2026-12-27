@@ -48,6 +48,13 @@ crawl:
   # Links followed per link concept (imprint, privacy, ...), after deduping.
   legal_links_per_concept: 2
 
+# The window a page must fit without scrolling sideways (src/capture.ts), WCAG 1.4.10: 320 CSS pixels.
+accessibility/reflow:
+  width: 320
+  height: 800
+  # Pixels a page may scroll sideways without a finding: rounding and borders.
+  tolerance_px: 5
+
 accessibility/best-practices:
   # Warn for a page with more live regions than this: announcements of several regions can interrupt
   # each other (Safari Web Inspector's accessibility audit warns from two on).

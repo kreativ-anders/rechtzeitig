@@ -117,6 +117,7 @@ suppress:
   # - rule: SEC-HDR-004 # Permissions-Policy and Cross-Origin-Opener-Policy are set
   # - rule: SEC-HDR-005 # CORS does not share answers with credentials to any site
   # - rule: SEC-HDR-006 # Security headers from the repository reach the site
+  # - rule: SEC-HDR-007 # The Content-Security-Policy limits scripts
   # - rule: SEC-LLMKEY-001 # AI API keys stay out of the browser
   # - rule: SEC-SECRETS-001 # No secrets in the repository
   # - rule: SEC-SECRETS-002 # .env files stay out of git
@@ -146,6 +147,8 @@ suppress:
   # - rule: A11Y-LANG-001 # Page declares its language
   # - rule: A11Y-MOTION-001 # Videos that start automatically can be paused
   # - rule: A11Y-NAME-001 # Buttons, links and frames have a name
+  # - rule: A11Y-NAME-002 # Names of buttons and links contain their visible text
+  # - rule: A11Y-REFLOW-001 # Pages fit a narrow window without scrolling sideways
   # - rule: A11Y-STRUCT-001 # Lists, menus and tables are built correctly
   # Code quality
   # - rule: QUAL-CI-001 # CI checks can fail the run
