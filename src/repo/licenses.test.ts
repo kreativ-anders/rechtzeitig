@@ -140,3 +140,9 @@ test("isSpdxException accepts listed exceptions and custom AdditionRef- ids", ()
   assert.equal(isSpdxException("DocumentRef-spdx-tool-1.2:AdditionRef-x"), true);
   assert.equal(isSpdxException("Bogus-exception"), false);
 });
+
+test("license texts: the Functional Source License is not the MIT or Apache license it turns into", () => {
+  const fsl = (future: string, grant: string) => `# Functional Source License, Version 1.1, ${future} Future License\n\n## Notice\n\nCopyright 2026 Jane Doe\n\n${grant}`;
+  assert.equal(detectLicenseText(fsl("MIT", TEXTS.MIT)), "FSL-1.1-MIT");
+  assert.equal(detectLicenseText(fsl("ALv2", "Licensed under the Apache License, Version 2.0")), "FSL-1.1-ALv2");
+});
