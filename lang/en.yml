@@ -246,6 +246,7 @@ messages:
       other: "axe-core found nothing on the pages it checked, but gave no result on {count} pages, which stay unchecked."
     axe_timeout: "{page}: axe-core did not finish in time (axe.timeout_ms in data/thresholds.yml)"
     axe_error: "{page}: axe-core gave no result ({error})"
+    axe_dark_error: "{page}: contrast not tested in the dark color scheme ({error})"
     page_imprint: "imprint (Impressum)"
     page_privacy: "privacy policy (Datenschutzerklärung)"
     page_terms: "terms and conditions (AGB)"
@@ -856,6 +857,14 @@ messages:
       one: "{count} security header missing."
       other: "{count} security headers missing."
     all_set: "All common security headers are set."
+  security/csp-scripts:
+    no_policy: "The start page sends no Content-Security-Policy."
+    weak: "The Content-Security-Policy does not stop injected scripts."
+    inline: "Inline scripts or event handlers are allowed ('unsafe-inline', or no script-src): an injected one in the HTML runs."
+    data: "script-src allows data: URLs, which can hold a whole script."
+    any_host: "script-src allows scripts from any host."
+    no_limit: "The policy has neither script-src nor default-src, so scripts are not limited."
+    limited: "The Content-Security-Policy limits which scripts run."
   security/host-variants:
     no_variant: "The other address variant does not exist."
     no_answer: "{host} exists in DNS but does not answer over HTTPS ({error})."
@@ -991,10 +1000,42 @@ messages:
     found:
       one: "{count} text element with too little contrast (axe-core)."
       other: "{count} text elements with too little contrast (axe-core)."
+    dark_incomplete:
+      one: "axe-core found no text with too little contrast in the light color scheme, but could not test the dark one on {count} page."
+      other: "axe-core found no text with too little contrast in the light color scheme, but could not test the dark one on {count} pages."
+    node_dark: "{page}: {target} in the dark color scheme ({rule})"
     node: "{page}: {target} ({rule})"
     more:
       one: "and {count} more element"
       other: "and {count} more elements"
+  accessibility/label-in-name:
+    none:
+      one: "axe-core found no button or link whose name lacks its visible text on {count} page."
+      other: "axe-core found no button or link whose name lacks its visible text on {count} pages."
+    found:
+      one: "{count} button or link whose name lacks its visible text (axe-core)."
+      other: "{count} buttons or links whose names lack their visible text (axe-core)."
+    node: "{page}: {target} ({rule})"
+    more:
+      one: "and {count} more element"
+      other: "and {count} more elements"
+  accessibility/reflow:
+    not_run: "No visited page could be tested in a narrow window."
+    none:
+      one: "{count} page fits a window of {width} pixels without scrolling sideways."
+      other: "{count} pages fit a window of {width} pixels without scrolling sideways."
+    incomplete:
+      one: "The tested pages fit a narrow window, but {count} page could not be tested."
+      other: "The tested pages fit a narrow window, but {count} pages could not be tested."
+    found:
+      one: "{count} page scrolls sideways in a window of {width} pixels."
+      other: "{count} pages scroll sideways in a window of {width} pixels."
+    page: "{page}: {overflow} pixels too wide, because of {elements}"
+    page_only: "{page}: {overflow} pixels too wide"
+    not_tested: "{page}: not tested ({error})"
+    more:
+      one: "and {count} more page"
+      other: "and {count} more pages"
   accessibility/autoplay-media:
     no_videos: "No videos on the visited pages."
     no_autoplay:
