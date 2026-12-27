@@ -270,6 +270,14 @@
             "type": "string",
             "format": "date",
             "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "hosts": {
+            "description": "Limits the entry to findings about these domains and their subdomains; another host opens the rule again. Only for LEG-EU-CNS-001, SEC-HDR-003.",
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
           }
         },
         "allOf": [
@@ -285,6 +293,23 @@
               "required": [
                 "expires"
               ]
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "hosts"
+              ]
+            },
+            "then": {
+              "properties": {
+                "rule": {
+                  "enum": [
+                    "LEG-EU-CNS-001",
+                    "SEC-HDR-003"
+                  ]
+                }
+              }
             }
           }
         ]

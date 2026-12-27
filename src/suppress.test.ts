@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { applySuppressions, loadSuppressions, parseSuppressions, ruleIds, SUPPRESSIONS_RULE } from "./suppress.ts";
+import { applySuppressions, HOST_RULES, loadSuppressions, parseSuppressions, ruleIds, SUPPRESSIONS_RULE } from "./suppress.ts";
 import type { Rule } from "./rules.ts";
 import type { Outcome } from "./runner.ts";
 
@@ -128,10 +128,46 @@ test("examples/rechtzeitig.yml turns nothing off as copied, and its commented en
   const [examples, list] = text.split(/^.*# rules:start.*$/m);
   const s = parseSuppressions(examples.replace(/^  # (- |  )/gm, "  $1"), today);
   assert.deepEqual(s.problems, []);
-  assert.deepEqual(s.entries.map((e) => e.category), ["not-applicable", "false-positive", "accepted-risk"]);
+  assert.deepEqual(s.entries.map((e) => e.category), ["not-applicable", "false-positive", "accepted-risk", "accepted-risk"]);
+  assert.deepEqual(s.entries.map((e) => e.hosts), [undefined, undefined, undefined, ["analytics.example.com"]]);
   // Every rule but this one is listed; an uncommented line alone names a known rule and asks for category and reason.
   const listed = [...list.matchAll(/^  # - rule: (\S+)/gm)].map((m) => m[1]);
   assert.deepEqual(new Set(listed), new Set([...ruleIds()].filter((id) => id !== SUPPRESSIONS_RULE)));
   const one = parseSuppressions(`suppress:\n  - rule: ${listed[0]}\n`, today);
   assert.deepEqual(one.problems.map((p) => p.key), ["missing_category", "missing_reason"]);
+});
+
+// ---------- hosts
+
+const HOST_RULE = "LEG-EU-CNS-001";
+const parseHosts = (id: string, hosts: string) => parseSuppressions(`suppress:\n  - rule: ${id}\n    category: false-positive\n${reason}    hosts: ${hosts}\n`, today, new Set([HOST_RULE, "A11Y-ALT-001"]));
+
+test("hosts limits an entry to findings about these hosts, only for rules that report hosts", () => {
+  assert.deepEqual(parseHosts(HOST_RULE, "[Pirsch.io, js.stripe.com]").entries[0].hosts, ["pirsch.io", "js.stripe.com"]);
+  assert.deepEqual(parseHosts(HOST_RULE, "[Müller.de, a_b.example.com]").entries[0]?.hosts, ["xn--mller-kva.de", "a_b.example.com"]);
+  assert.deepEqual(parseHosts("A11Y-ALT-001", "[pirsch.io]").problems.map((p) => p.key), ["no_hosts"]);
+});
+
+test("hosts must be a list of domains: no URL, wildcard, public suffix, IP address or empty list", () => {
+  for (const bad of ["pirsch.io", "[]", "", "[https://pirsch.io]", "['*.pirsch.io']", "[com]", "[co.uk]", "[github.io]", "[127.0.0.1]", "[localhost]", "[42]", "[pirsch.io, '']"]) {
+    const s = parseHosts(HOST_RULE, bad);
+    assert.deepEqual([s.entries.length, s.problems.map((p) => p.key)], [0, ["bad_hosts"]], bad);
+  }
+});
+
+test("an entry with hosts suppresses its rule only while every finding is about them", () => {
+  const s = { file: ".github/rechtzeitig.yml", entries: [{ rule: HOST_RULE, category: "accepted-risk" as const, reason: "Pirsch, § 6 der Datenschutzerklärung", hosts: ["pirsch.io"], line: 2 }] };
+  const status = (...details: Outcome["details"]) => applySuppressions([{ ...outcome(HOST_RULE, "warn"), details }], s)[0].status;
+  const on = (...hosts: string[]) => ({ key: "service", hosts });
+  assert.equal(status(on("api.pirsch.io"), on("pirsch.io")), "suppressed");
+  assert.equal(status(on("api.pirsch.io"), on("tracker.example")), "warn", "a new service opens the rule again");
+  assert.equal(status(on("api.pirsch.io", "tracker.example")), "warn");
+  assert.equal(status(on("notpirsch.io")), "warn");
+  assert.equal(status(on("api.pirsch.io"), { key: "js_failed" }), "warn", "a finding without a host is about something else");
+  assert.equal(status(on()), "warn");
+  assert.equal(status(), "warn");
+});
+
+test("the rules that take hosts exist", () => {
+  for (const id of HOST_RULES) assert.ok(ruleIds().has(id), id);
 });

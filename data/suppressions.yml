@@ -47,3 +47,8 @@ placeholders:
   - see above
   - lorem ipsum
   - asdf
+# Rules whose findings name the hosts they are about (`hosts` in check.ts). Only their entries can be limited with
+# `hosts`, such as [pirsch.io]: the rule opens again as soon as it finds another host.
+host_rules:
+  - LEG-EU-CNS-001
+  - SEC-HDR-003

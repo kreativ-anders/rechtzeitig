@@ -70,7 +70,7 @@ quality/hollow-tests:
     js: '\bexpect(?:Type)?\s*[(.]|\bassert\w*\b|\.should\b|\bt\.(?:is|not|true|false|deepEqual|like|throws|throwsAsync|assert|snapshot|fail)\b|\b(?:getBy|getAllBy|findBy|findAllBy)\w+\(|\bsinon\.assert\b|\bcy\.\w+\(|\bverify\w*\(|\bthrow\b'
     python: '\bassert\b|\bself\.(?:assert|fail)\w*|\bpytest\.(?:raises|fail|warns)\b|\.assert_\w+\(|\bverify\w*\(|\braise\b'
     go: '\bt\.(?:Error|Errorf|Fatal|Fatalf|Fail|FailNow)\b|\b(?:assert|require)\.\w+\(|\bExpect\(|\bpanic\('
-    php: '\bassert\w*\(|->expect\w*\(|\bexpect\(|->fail\('
+    php: '\bassert\w*\(|->expect\w*\(|\bexpect\(|->fail\(|\bthrow\s+(?:new\b|\$)'
     ruby: '\bexpect\b|\bassert\w*|\.should\b|\bmust_\w+|\bwont_\w+|\brefute\w*|\braise\b'
   # Test runs that pass without a single test, in package.json, workflows and runner configs.
   config:

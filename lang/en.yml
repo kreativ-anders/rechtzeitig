@@ -138,6 +138,9 @@ text:
   withdraw_consent:
     - '\bwithdraw'
     - '\brevoke\b'
+  # Processing based on consent, "point (a) of Article 6(1)"; the citations that start with the article are in de.yml.
+  consent_basis:
+    - '\bpoint \(a\) of art(?:icle|\.) ?6 ?\(1\)'
   third_country:
     - '\bthird countr'
     - '\b(usa|united states)\b'
@@ -471,7 +474,7 @@ messages:
     topic_right_restriction: "Right to restriction of processing (Art. 18)"
     topic_right_portability: "Right to data portability (Art. 20)"
     topic_right_objection: "Right to object (Art. 21)"
-    topic_withdraw_consent: "Right to withdraw consent (Art. 7(3)), needed if you ask for consent"
+    topic_withdraw_consent: "Right to withdraw consent (Art. 7(3)), needed because the site or the policy relies on consent"
     topic_right_complaint: "Right to lodge a complaint with a supervisory authority (Art. 77)"
     missing:
       one: "{missing} of {count} required topic not found."
@@ -773,7 +776,11 @@ messages:
     service_advice: "{name} ({hosts}) on {pages}. {advice}"
     consent_required: "Loaded before consent: {names}. Each visit sends the visitor's IP address to them."
     check_basis: "Contacted before consent: {names}. Check the legal basis and name them in the privacy policy."
+    named_analytics: "Contacted before consent: {names}. Analytics without cookies from the EU/EEA, named in the privacy policy. Check the legal basis."
     none: "Only the site's own servers are contacted before consent."
+    incomplete_named:
+      one: "Contacted before consent: {names}. {count} page did not load with JavaScript, requests made by scripts are unknown there."
+      other: "Contacted before consent: {names}. {count} pages did not load with JavaScript, requests made by scripts are unknown there."
     incomplete:
       one: "Only the site's own servers were contacted without JavaScript, but {count} page did not load with JavaScript. Requests made by scripts are unknown there."
       other: "Only the site's own servers were contacted without JavaScript, but {count} pages did not load with JavaScript. Requests made by scripts are unknown there."
@@ -1891,6 +1898,10 @@ messages:
       other: "{count} problems in {file}. An entry with a problem turns nothing off."
     entry: "{rule} turned off ({category})"
     entry_until: "{rule} turned off ({category}) until {date}"
+    entry_hosts: "{rule} turned off for {hosts} only ({category})"
+    entry_hosts_until: "{rule} turned off for {hosts} only ({category}) until {date}"
+    no_hosts: "{rule} cannot be limited to hosts, only {allowed} can."
+    bad_hosts: '{rule}: hosts must be a list of domains, such as [cdn.example.com].'
     unreadable: "Not valid YAML: {error}"
     not_regular: "Not a regular file (a symlink?), not read."
     too_large: "Larger than {limit} MB, not read."

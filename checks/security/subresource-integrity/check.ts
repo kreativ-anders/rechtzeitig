@@ -22,8 +22,12 @@ export default defineCheck({
     const note: Finding[] = unique(missing.filter((s) => moving(new URL(s.url).hostname)), (s) => new URL(s.url).hostname).map((s) => ({
       key: "moving",
       params: { host: new URL(s.url).hostname },
+      hosts: [new URL(s.url).hostname],
     }));
-    const details: Finding[] = capped(missing.map((s) => ({ key: s.type, params: { url: s.url } })));
+    const hostsOf = (list: typeof missing) => unique(list.map((s) => new URL(s.url).hostname), (h) => h);
+    const listed = capped(missing.map((s) => ({ key: s.type, params: { url: s.url }, hosts: hostsOf([s]) })));
+    // The line for the files left out names their hosts too, so a suppression limited to hosts sees all of them.
+    const details = listed.map((d) => (d.key === "more" ? { ...d, hosts: hostsOf(missing) } : d));
     return warn(msg("unsigned", { count: missing.length, total: files.length }), [...details, ...note]);
   },
 });

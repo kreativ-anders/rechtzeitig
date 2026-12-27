@@ -56,9 +56,24 @@ export function matchLinks(lang: Language, concept: string, links: Link[]): Link
   return links.filter((link) => patterns.some((re) => re.test(link.label)));
 }
 
-let allLinks: Language["links"] | undefined;
-/** Link words of every language in lang/, cached once. Used only for the legal-page concepts (LEGAL_CONCEPTS in src/sdk.ts). */
-export function legalLinkPatterns(): Language["links"] {
-  allLinks ??= loadLanguages(availableLanguages()).links;
-  return allLinks;
+const packs = new Map<string, Language>();
+/**
+ * The pack of the language a privacy policy is written in: the one that finds most of `concepts` in it, `scan` on a tie.
+ * The site's language does not tell (an English start page with a German privacy policy), nor does <html lang>,
+ * which templates often leave wrong. `text` is normalized.
+ */
+export function packOfText(text: string, concepts: readonly string[], scan: Language): Language {
+  const hits = (l: Language) => concepts.filter((c) => l.text[c]?.some((re) => re.test(text))).length;
+  let best = scan;
+  let most = hits(scan);
+  for (const code of LANGUAGES) {
+    if (!packs.has(code)) packs.set(code, loadLanguages([code]));
+    const n = hits(packs.get(code)!);
+    if (n > most) [best, most] = [packs.get(code)!, n];
+  }
+  return best;
 }
+
+let every: Language | undefined;
+/** The patterns of every language in lang/, cached once. Used only for legal pages (LEGAL_CONCEPTS and LEGAL_WORDING in src/sdk.ts). */
+export const everyLanguage = (): Language => (every ??= loadLanguages(availableLanguages()));

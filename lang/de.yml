@@ -175,6 +175,11 @@ text:
     - '\baufsichtsbehoerde\b'
   withdraw_consent:
     - '\bwiderruf'
+  # Processing based on consent, Art. 6(1)(a) GDPR: "Art. 6 Abs. 1 S. 1 lit. a", "Art. 6 I a", "Art. 6 Abs. 1 lit. b, a".
+  # English words too: translated policies mix both ("Art. 6 para. 1 S. 1 lit. a").
+  consent_basis:
+    - '\bart(?:ikel|icle|\.)? ?6 ?(?:\(1\)|i\b|(?:absatz|abs|paragraph|para|par|sec)\b\.? ?\(?1\)?)(?:[ ,("„“)]|(?:s|satz|sentence|first|uabs|unterabs(?:atz)?|und|and|oder|or|lit|litera|letter|point|buchst(?:aben?)?|bst|ziff|[b-f]|1)\b\.?){0,16}\b(?:lit|litera|letter|point|buchst(?:aben?)?|bst|ziff)\b\.?[ ("„“]{0,3}a\b'
+    - '\bart(?:ikel|icle|\.)? ?6 ?(?:\(1\)|i\b|(?:absatz|abs|paragraph|para|par|sec)\b\.? ?\(?1\)?)(?:[ ,("„“)]|(?:s|satz|sentence|first|uabs|unterabs(?:atz)?|und|and|oder|or|lit|litera|letter|point|buchst(?:aben?)?|bst|ziff|[b-f]|1)\b\.?){0,16}\ba(?:["“)]|[.,;:]|$| \(?(?:ds-?gvo|gdpr)\b| (?:und|oder|and|or) (?:lit\b|[b-f]\b))'
   # Art. 13(1)(f) GDPR: transfers outside the EU/EEA.
   third_country:
     - '\bdrittland'

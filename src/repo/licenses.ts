@@ -281,6 +281,9 @@ const TEXTS: Array<[string, RegExp]> = [
   ["GPL-2.0", /GNU GENERAL PUBLIC LICENSE\s+Version 2/i],
   ["EUPL-1.2", /European Union Public Licen[cs]e\s*(v\.?\s*|Version\s*)?1\.2/i],
   ["BUSL-1.1", /Business Source License 1\.1/i],
+  // Before MIT and Apache-2.0, whose text they contain, and only at the start: an MIT text may mention the FSL.
+  ["FSL-1.1-MIT", /^.{0,300}?(Functional Source License, Version 1\.1, MIT|\bFSL-1\.1-MIT\b)/i],
+  ["FSL-1.1-ALv2", /^.{0,300}?(Functional Source License, Version 1\.1, (ALv2|Apache)|\bFSL-1\.1-ALv2\b)/i],
   ["SSPL-1.0", /Server Side Public License/i],
   ["Elastic-2.0", /Elastic License 2\.0/i],
   ["MPL-2.0", /Mozilla Public License,?\s+(Version|v\.?)\s*2\.0/i],

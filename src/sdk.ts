@@ -43,6 +43,8 @@ export interface Finding {
    * Default: key and params. Set it when params carry data that can change for the same finding.
    */
   fingerprint?: string;
+  /** Hosts of other sites the finding is about, for suppressions with `hosts`: rules in `host_rules` of data/suppressions.yml set it. Not shown. */
+  hosts?: string[];
 }
 
 export interface Result {
@@ -230,6 +232,16 @@ const SALES_PAGES = [
 export type LegalConcept = (typeof LEGAL_PAGES)[number]["concept"] | (typeof SALES_PAGES)[number]["concept"];
 /** The legal-page link concepts, in one place: matched with the link words of every language in lang/. */
 export const LEGAL_CONCEPTS: readonly string[] = [...LEGAL_PAGES, ...SALES_PAGES].map((p) => p.concept);
+/** Topics of a privacy policy (lang/*.yml `text`), loose words such as "access": read in the language the policy is written in (`packOfText` in src/lang.ts). */
+export const POLICY_TOPICS: readonly string[] = [
+  "controller", "legal_basis", "storage_period", "right_access", "right_rectification", "right_erasure", "right_restriction",
+  "right_portability", "right_objection", "withdraw_consent", "right_complaint",
+];
+/** Distinctive wording on legal pages, often bilingual: matched with the words of every language in lang/. */
+export const LEGAL_WORDING: readonly string[] = [
+  "consent_basis", "third_country", "contact_form", "withdrawal_instruction", "model_form", "withdraw_function_hint",
+  "accessibility_info", "market_surveillance",
+];
 /** The page's name as a message (`messages.common.page_<concept>`). */
 export const pageName = (concept: LegalConcept): Msg => msg(`page_${concept}`);
 const legal = (concept: LegalConcept) => [...LEGAL_PAGES, ...SALES_PAGES].find((p) => p.concept === concept)!;
@@ -814,7 +826,7 @@ export interface ScanContext {
   page(url: string | null): Page | undefined;
   /** Links on a snapshot (or in a list) whose label matches a concept from lang/*.yml `links`. */
   links(concept: string, from: Snapshot | Link[]): Link[];
-  /** true when the text contains a concept from lang/*.yml (`text`, or `links` if not found there). */
+  /** true when the text contains a concept from lang/*.yml (`text`, or `links` if not found there), in the scan language; POLICY_TOPICS in the text's own, LEGAL_WORDING in every language. */
   says(concept: string, text: string): boolean;
   /** What a concept from lang/*.yml matches in the text, normalized, once each (`text`, or `links` if not found there). */
   matches(concept: string, text: string): string[];
