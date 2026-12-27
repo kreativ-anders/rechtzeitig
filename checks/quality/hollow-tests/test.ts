@@ -50,3 +50,8 @@ test("no pass when one of its files could not be read", async () => {
   assert.equal(result.status, "info");
   assert.deepEqual(result.details, ["src/big.test.ts: Not read: too large or only a Git LFS pointer."]);
 });
+
+test("a PHP test script whose own helper throws on a mismatch has an assertion", async () => {
+  const script = (body: string) => ({ "tests/OrderTest.php": `<?php\nfunction check(bool $ok, string $what): void {\n    ${body}\n}\nfunction testOrder(): void {\n    check(total() === 3, 'total');\n}\n` });
+  assert.equal((await runRepoCheck(here, script("if (!$ok) { throw new RuntimeException($what); }"))).status, "pass");
+});
