@@ -1,8 +1,8 @@
-import { legalLinkPatterns, matchLinks, packOfText, patternsFor, type Language } from "./lang.ts";
+import { everyLanguage, matchLinks, packOfText, patternsFor, type Language } from "./lang.ts";
 import type { Registry } from "./registry.ts";
 import { escapeRegExp, isWebUrl, normalize, siteOf, withoutHash } from "./text.ts";
 import type { CrawlData } from "./crawl.ts";
-import { LEGAL_CONCEPTS, LEGAL_TEXTS, loaded, pageLinks, unique, type Link, type Page, type ScanContext, type Snapshot } from "./sdk.ts";
+import { LEGAL_CONCEPTS, LEGAL_WORDING, POLICY_TOPICS, loaded, pageLinks, unique, type Link, type Page, type ScanContext, type Snapshot } from "./sdk.ts";
 
 export interface ContextOptions {
   languages: string[];
@@ -15,7 +15,7 @@ export interface ContextOptions {
  * of every language in lang/ (LEGAL_CONCEPTS), the others with the scan language only.
  */
 export const conceptLinks = (lang: Language, concept: string, links: Link[]): Link[] =>
-  matchLinks(LEGAL_CONCEPTS.includes(concept) ? { ...lang, links: legalLinkPatterns() } : lang, concept, links);
+  matchLinks(LEGAL_CONCEPTS.includes(concept) ? { ...lang, links: everyLanguage().links } : lang, concept, links);
 
 /** Wraps crawl results with the helpers checks use. Also used by tests to build contexts by hand. */
 export function createContext(data: CrawlData, lang: Language, registry: Registry, opts: ContextOptions): ScanContext {
@@ -49,7 +49,7 @@ export function createContext(data: CrawlData, lang: Language, registry: Registr
     links: (concept, from) => conceptLinks(lang, concept, Array.isArray(from) ? from : from.links),
     says: (concept, text) => {
       const t = normalize(text);
-      const pack = LEGAL_TEXTS.includes(concept) ? packOfText(t, LEGAL_TEXTS, lang) : lang;
+      const pack = POLICY_TOPICS.includes(concept) ? packOfText(t, POLICY_TOPICS, lang) : LEGAL_WORDING.includes(concept) ? everyLanguage() : lang;
       return patternsFor(pack, pack.text[concept] ? "text" : "links", concept).some((re) => re.test(t));
     },
     matches: (concept, text) => {

@@ -22,3 +22,13 @@ test("normalize folds umlauts, case and spaces", () => {
   assert.equal(normalize("  Verträge   HIER kündigen "), "vertraege hier kuendigen");
   assert.equal(normalize("Datenschutz­erklärung"), "datenschutzerklaerung");
 });
+
+test("a bilingual legal page is read in both languages, except the topics of a privacy policy", async () => {
+  const { fakeContext } = await import("../test/helpers.ts");
+  const ctx = fakeContext({});
+  const english = "The controller is responsible for access, to correct or delete data and to object. ";
+  assert.ok(ctx.says("contact_form", `${english}Kontaktformular`));
+  assert.ok(ctx.says("model_form", `${english}Muster-Widerrufsformular`));
+  assert.ok(ctx.says("market_surveillance", `${english}Marktüberwachungsstelle`));
+  assert.equal(ctx.says("right_portability", `${english}Datenübertragbarkeit`), false);
+});

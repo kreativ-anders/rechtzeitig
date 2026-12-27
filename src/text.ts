@@ -47,7 +47,7 @@ const SUFFIX_FILE = new URL("../data/public-suffixes.dat", import.meta.url);
 let suffixes: { rules: Set<string>; wildcards: Set<string>; exceptions: Set<string> } | undefined;
 
 /** Unicode labels as URL.hostname gives them (punycode); ASCII stays as it is. */
-const toAscii = (host: string) => (/[^\x00-\x7f]/.test(host) ? domainToASCII(host) || host : host);
+export const toAscii = (host: string) => (/[^\x00-\x7f]/.test(host) ? domainToASCII(host) || host : host);
 
 function suffixRules() {
   if (suffixes) return suffixes;
@@ -92,7 +92,7 @@ export function siteOf(host: string): string {
 
 /** true for a domain someone can register, or a host below one: no public suffix ("co.uk"), IP address, single label, URL or wildcard. */
 export function isRegistrable(host: string): boolean {
-  if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(host) || /^[\d.]+$/.test(host)) return false;
+  if (!/^[a-z0-9_-]+(\.[a-z0-9_-]+)+$/.test(host) || /^[\d.]+$/.test(host)) return false;
   const labels = host.split(".");
   return suffixLength(labels) < labels.length;
 }

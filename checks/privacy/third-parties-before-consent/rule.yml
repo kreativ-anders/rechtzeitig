@@ -3,7 +3,7 @@ id: LEG-EU-CNS-001
 severity: high
 title: "No third-party servers before consent"
 legal_basis: "Art. 6(1) GDPR, § 25 TDDDG, LG München I 3 O 17493/20 (Google Fonts)"
-how: "Records every request to another site (registrable domain by the Public Suffix List in `data/public-suffixes.dat`, so tenants of shared hosts like azurewebsites.net differ) while loading pages without clicks, groups hosts by vendor from `data/third-parties.yml` (else by domain); `consent: required` vendors fail, others warn, analytics without cookies from the EEA (`data/countries.yml`) that the privacy policy names is a note, and a page that did not load with JavaScript warns instead of no finding."
+how: "Records every request to another site (registrable domain by the Public Suffix List in `data/public-suffixes.dat`, so tenants of shared hosts like azurewebsites.net differ) while loading pages without clicks, groups hosts by vendor from `data/third-parties.yml` (else by domain); `consent: required` vendors fail, others warn, analytics without cookies from the EEA (`data/countries.yml`) that the privacy policy names as written there is a note, and a page that did not load with JavaScript warns instead of no finding."
 fix_hint: "Host fonts, scripts and libraries yourself; load embeds (videos, maps) only after a click or consent."
 meta:
   last_reviewed: "2026-11-04"

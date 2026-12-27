@@ -57,3 +57,13 @@ test("withdrawing consent is a topic only when the site asks for consent or the 
     assert.deepEqual((await policy(GERMAN.replace("Art. 6 Abs. 1 lit. f DSGVO", basis))).raw.details?.map((d) => d.key), ["topic_withdraw_consent"], basis);
   }
 });
+
+test("a policy rests on consent however it cites Art. 6(1)(a), also with German abbreviations in English", async () => {
+  const has = async (cite: string) => (await policy(GERMAN.replace("Art. 6 Abs. 1 lit. f DSGVO", cite))).raw.details?.some((d) => d.key === "topic_withdraw_consent") ?? false;
+  for (const cite of [
+    "Art. 6 (1) a GDPR", "Art. 6 para. 1 S. 1 lit. a GDPR", "Art. 6 para. 1 a)", "Article 6(1)(a) GDPR", "Art. 6 (1) sentence 1 a)", "point (a) of Article 6(1) GDPR",
+    "Article 6(1), first sentence, point (a)", "Art. 6 Abs. 1 UAbs. 1 lit. a DSGVO", "Art. 6 Abs. 1 lit. b, a DSGVO", "Art. 6 Abs. 1 lit. b und lit. a DSGVO", "Art. 6 I a DSGVO",
+    "Art. 6 Abs. (1) lit. a", "Art. 6 Abs. 1 Bst. a", "Art. 6 Abs. 1 lit. „a“", "Art. 6 Abs. 1, S. 1, lit. a",
+  ]) assert.equal(await has(cite), true, cite);
+  for (const cite of ["Art. 6(1)(f) GDPR and a legitimate interest", "Art. 6 (1) (b) and a contract", "Art. 6 Abs. 1 lit. b, c und f DSGVO"]) assert.equal(await has(cite), false, cite);
+});

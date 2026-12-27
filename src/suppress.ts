@@ -10,7 +10,7 @@ import { isMap, isScalar, isSeq, LineCounter, parseDocument } from "yaml";
 import { loadYaml, threshold } from "./data.ts";
 import { DAY } from "./deadline.ts";
 import { readRegularFile } from "./repo/scan.ts";
-import { hostIn, isRegistrable, oneLine } from "./text.ts";
+import { hostIn, isRegistrable, oneLine, toAscii } from "./text.ts";
 import type { Outcome, OutcomeStatus } from "./runner.ts";
 import type { Params } from "./sdk.ts";
 
@@ -87,7 +87,7 @@ const isDay = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date
 /** The domains of a `hosts` field, lower case; undefined when it is no list of domains. */
 function domains(node: unknown): string[] | undefined {
   if (!isSeq(node) || !node.items.length) return undefined;
-  const hosts = node.items.map((i) => (isScalar(i) && typeof i.value === "string" ? i.value.trim().toLowerCase() : ""));
+  const hosts = node.items.map((i) => (isScalar(i) && typeof i.value === "string" ? toAscii(i.value.trim().toLowerCase()) : ""));
   return hosts.every(isRegistrable) ? hosts : undefined;
 }
 

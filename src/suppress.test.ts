@@ -144,6 +144,7 @@ const parseHosts = (id: string, hosts: string) => parseSuppressions(`suppress:\n
 
 test("hosts limits an entry to findings about these hosts, only for rules that report hosts", () => {
   assert.deepEqual(parseHosts(HOST_RULE, "[Pirsch.io, js.stripe.com]").entries[0].hosts, ["pirsch.io", "js.stripe.com"]);
+  assert.deepEqual(parseHosts(HOST_RULE, "[Müller.de, a_b.example.com]").entries[0]?.hosts, ["xn--mller-kva.de", "a_b.example.com"]);
   assert.deepEqual(parseHosts("A11Y-ALT-001", "[pirsch.io]").problems.map((p) => p.key), ["no_hosts"]);
 });
 

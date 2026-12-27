@@ -56,3 +56,10 @@ test("each finding names its host, for suppressions of single hosts", async () =
   const result = await runFake(here, { subresources: [file("https://js.stripe.com/v3/"), file("https://cdn.example.com/lib.js")] });
   assert.deepEqual(result.raw.details?.map((d) => d.hosts), [["js.stripe.com"], ["cdn.example.com"], ["js.stripe.com"]]);
 });
+
+test("files left out of the list still name their hosts", async () => {
+  const many = Array.from({ length: 60 }, (_, i) => file(`https://cdn.example.com/${i}.js`));
+  const result = await runFake(here, { subresources: [...many, file("https://other.example/x.js")] });
+  const more = result.raw.details?.find((d) => d.key === "more");
+  assert.deepEqual(more?.hosts, ["cdn.example.com", "other.example"]);
+});

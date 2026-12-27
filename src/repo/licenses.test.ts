@@ -145,4 +145,6 @@ test("license texts: the Functional Source License is not the MIT or Apache lice
   const fsl = (future: string, grant: string) => `# Functional Source License, Version 1.1, ${future} Future License\n\n## Notice\n\nCopyright 2026 Jane Doe\n\n${grant}`;
   assert.equal(detectLicenseText(fsl("MIT", TEXTS.MIT)), "FSL-1.1-MIT");
   assert.equal(detectLicenseText(fsl("ALv2", "Licensed under the Apache License, Version 2.0")), "FSL-1.1-ALv2");
+  assert.equal(detectLicenseText(`FSL-1.1-MIT\n\n${TEXTS.MIT}`), "FSL-1.1-MIT");
+  assert.equal(detectLicenseText(`${TEXTS.MIT}\nThe folder ee/ is under the Functional Source License, Version 1.1, MIT Future License.`), "MIT");
 });

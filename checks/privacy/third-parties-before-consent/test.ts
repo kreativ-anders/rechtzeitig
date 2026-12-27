@@ -101,3 +101,9 @@ test("a page that did not load with JavaScript stays a warning next to a service
 test("each service names its hosts, for suppressions of single hosts", async () => {
   assert.deepEqual((await site("", PIRSCH)).raw.details?.map((d) => d.hosts), [["api.pirsch.io"]]);
 });
+
+test("the ordinary word plausible does not name Plausible", async () => {
+  const url = "https://plausible.io/js/script.js";
+  assert.equal((await site("Wir prüfen, ob die Angaben plausible Werte enthalten.", url)).status, "warn");
+  assert.equal((await site("Wir nutzen Plausible Analytics.", url)).status, "info");
+});

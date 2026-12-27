@@ -3,7 +3,7 @@ id: LEG-DE-WDR-001
 severity: high
 title: "Withdrawal instructions with the model form and a pointer to the withdrawal function"
 legal_basis: "Art. 246a § 1(2) sentence 1 no. 1 EGBGB with Annex 2, § 356a BGB (since 19 June 2026)"
-how: "Opens the withdrawal instructions linked from the start page or its hreflang version in the scan language (`withdrawal_info`, link words of every language in `lang/*.yml`), else the T&Cs when they contain them (`withdrawal_instruction`), and warns without the model form in the text or a link (`model_form`) or without a note on where the withdrawal function is (`withdraw_function_hint`)."
+how: "Opens the withdrawal instructions linked from the start page or its hreflang version in the scan language (`withdrawal_info`, link words of every language in `lang/*.yml`), else the T&Cs when they contain them (`withdrawal_instruction`), and warns without the model form in the text or a link (`model_form`) or without a note on where the withdrawal function is (`withdraw_function_hint`), all wording in any language of `lang/*.yml`."
 requires: [sales]
 fix_hint: "Link withdrawal instructions following the model in Annex 1 EGBGB, with the model withdrawal form from Annex 2 and a sentence on where the withdrawal function \"Vertrag widerrufen\" is (\"Sie können Ihr Widerrufsrecht auch online unter … ausüben\")."
 meta:

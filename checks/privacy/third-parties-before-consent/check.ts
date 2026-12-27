@@ -1,4 +1,5 @@
 import { defineCheck, EEA, fail, info, jsFailedPages, msg, needLegalPage, pass, thirdPartyServices, warn, type Finding, type Service } from "../../../src/sdk.ts";
+import { escapeRegExp } from "../../../src/text.ts";
 
 export default defineCheck({
   run(ctx) {
@@ -6,8 +7,9 @@ export default defineCheck({
     const policy = needLegalPage(ctx, "privacy");
     const policyText = "status" in policy ? "" : policy.js.text;
     // Analytics without cookies from the EEA, named in the privacy policy: what is left is a legal question, not a defect.
+    // The name as written, in capitals: "plausible" is also an ordinary word.
     const isNamedAnalytics = ({ vendor: v }: Service) =>
-      v?.consent === "check" && v.purpose === "analytics without cookies" && EEA.has(v.country ?? "") && v.names.some((n) => ctx.mentions(policyText, n));
+      v?.consent === "check" && v.purpose === "analytics without cookies" && EEA.has(v.country ?? "") && new RegExp(`\\b${escapeRegExp(v.name)}\\b`).test(policyText);
     const line = (s: Service): Finding => {
       const hosts = [...s.hosts];
       const params = { name: s.name, hosts: hosts.join(", "), pages: [...s.pages].join(", ") };

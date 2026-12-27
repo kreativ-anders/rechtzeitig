@@ -138,9 +138,9 @@ text:
   withdraw_consent:
     - '\bwithdraw'
     - '\brevoke\b'
-  # Processing based on consent, Art. 6(1)(a) GDPR: "Art. 6(1)(a)", "Article 6 (1) sentence 1 lit. a", "Art. 6 para. 1 lit. a".
+  # Processing based on consent, "point (a) of Article 6(1)"; the citations that start with the article are in de.yml.
   consent_basis:
-    - '\bart(icle|\.)? ?6 ?(\(1\)|para(graph|\.)? ?1)( ?sentence 1)?,? ?(\(a\)|(lit\.?|letter|point) ?\(?a\b)'
+    - '\bpoint \(a\) of art(?:icle|\.) ?6 ?\(1\)'
   third_country:
     - '\bthird countr'
     - '\b(usa|united states)\b'
