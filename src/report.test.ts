@@ -114,7 +114,7 @@ test("skipped checks show grouped by reason under Not run, also in counts mode, 
   assert.match(summary, /<details><summary>⏭️ Not run \(4\)<\/summary>/);
   assert.match(summary, /- 2 website checks: no url\. Set the input url to run them\./);
   assert.match(summary, /- 1 check: Only needed when consumers buy .*sales: true/);
-  assert.match(summary, /- 1 check ran but found nothing it could read\.\n {2}- t \(SECURITY\/ACTIONS-PINNING\): No GitHub workflows\./);
+  assert.match(summary, /- 1 check ran but found nothing it could read\.\n {2}- t \(SECURITY\/ACTIONS-PINNING\): No GitHub workflows or composite actions\./);
   assert.doesNotMatch(toSummary(r), /LEGAL\/IMPRINT/, "checks without a target are not listed one by one");
   const counts = toCounts(r, "md");
   assert.match(counts, /Not run \(4\)[\s\S]*2 website checks: no url/);
