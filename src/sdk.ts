@@ -109,6 +109,35 @@ export const SECURITY_TXT = /(^|\/)\.well-known\/security\.txt$/;
 export const workflowTriggers = (on: unknown): string[] =>
   typeof on === "string" ? [on] : Array.isArray(on) ? on.map(String) : on && typeof on === "object" ? Object.keys(on) : [];
 
+const ACTION_FILE = /(^|\/)action\.ya?ml$/;
+
+/**
+ * Composite actions of the repository outside tests and fixtures: their steps run inside the calling job, with its token.
+ * An action file that could not be read is included, so `unreadResult` names it.
+ */
+export const compositeActions = (repo: RepoContext): string[] =>
+  ownFiles(repo).filter((f) => {
+    if (!ACTION_FILE.test(f)) return false;
+    const text = repo.read(f);
+    return text === undefined ? unreadFiles(repo, [f]).length > 0 : /^\s*using:\s*["']?composite\b/m.test(text);
+  });
+
+/** Steps in `files` (workflows or composite actions) that call an action of the same repository (`./path`, `$/path`), with its action file. */
+export function localActionCalls(repo: RepoContext, files: string[]): Array<{ file: string; action: string; with: Record<string, unknown> }> {
+  type Steps = { steps?: unknown } | null;
+  const known = new Set(repo.files);
+  return files.flatMap((file) => {
+    const doc = repo.yaml<{ jobs?: Record<string, Steps>; runs?: Steps }>(file);
+    const steps = [...Object.values(doc?.jobs ?? {}), doc?.runs].flatMap((part) => (Array.isArray(part?.steps) ? part.steps : []));
+    return steps.flatMap((step: { uses?: unknown; with?: Record<string, unknown> } | null) => {
+      const path = typeof step?.uses === "string" ? /^[.$]\/(.*?)\/*$/.exec(step.uses)?.[1] : undefined;
+      if (path === undefined) return [];
+      const action = ["action.yml", "action.yaml"].map((name) => (path ? `${path}/${name}` : name)).find((f) => known.has(f));
+      return action ? [{ file, action, with: step?.with ?? {} }] : [];
+    });
+  });
+}
+
 /** A `${{ }}` expression that reads input an outsider controls (`untrusted` in data/workflow-risks.yml); group 1 names it. */
 export const UNTRUSTED_EXPRESSION = new RegExp(`\\$\\{\\{[^}]*\\b(${loadYaml<{ untrusted: string[] }>("data/workflow-risks.yml").untrusted.join("|")})`);
 
